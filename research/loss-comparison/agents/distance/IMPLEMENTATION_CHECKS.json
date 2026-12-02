@@ -1,0 +1,26 @@
+{
+  "condition": "DISTANCE",
+  "state": "formula_and_gradient_verified_no_fit",
+  "checks": 11,
+  "passed": true,
+  "finite_difference_absolute_tolerances": {
+    "raw_coordinate": 2e-07,
+    "simplex_direction": 3e-07
+  },
+  "grids": [
+    1,
+    2,
+    3,
+    5,
+    17,
+    87,
+    128
+  ],
+  "source_sha256": {
+    "research/loss-comparison/loss_distance.py": "402d226843afed833712c595a04b2f76e6b37bb55bf59aabe80729fe0e483854",
+    "research/loss-comparison/agents/distance/test_loss_distance.py": "13d54b968a01d5184c8a3a3e97f3206da5f641a391f8e0620a5ebe31a7db3494",
+    "research/loss-comparison/agents/distance/FORMULA.md": "e578eb1ebc6891285860d5317fd3463ddce383073dfaf3a1dc27f59bdd6173c1"
+  },
+  "training_performed": false,
+  "outcome_data_read": false
+}
