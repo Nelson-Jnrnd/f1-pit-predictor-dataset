@@ -1,0 +1,30 @@
+{
+  "outcome": "BLOCKED",
+  "reviewer": "/root/independent_review",
+  "date": "2026-12-02",
+  "issue": "https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset/issues/70",
+  "pull_request": "https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset/pull/71",
+  "review_reference": "https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset/pull/71#issuecomment-7347723454",
+  "reason": "Execution environment became unavailable during final independent runner/metrics verification. No exact final-source PASS can be issued.",
+  "source_hashes": null,
+  "independently_verified_constructed_checks_before_outage": 41,
+  "author_and_coordinator_reported_constructed_checks_before_outage": 64,
+  "new_real_race_fits": 0,
+  "completed_review": "Registered model, losses, data safeguards and metrics inspected. No new scientific blocker found in inspected portions. This is not approval. Latest watchdog/failure-source-hash patches and exact recovered snapshot require final inspection.",
+  "recovery_qualification": "Preserved source was recovered from successful tool payloads and exact subsequent patches. Reported past test results do not verify the reconstructed files.",
+  "remaining_gates": [
+    "Compare recovered source with surviving files and reported hashes; preserve any differing version.",
+    "Independently inspect final runner, registration and metrics; execute final constructed tests.",
+    "Record current source/dependency identities including pipeline/comparison.py.",
+    "Issue explicit independent PASS only after successful current-source checks; commit it before freezing.",
+    "Execute only the 108 registered chronological fits; preserve model/forecast seals and actual-read ledger.",
+    "Obtain a separate independent results review before interpreting or presenting outcomes."
+  ],
+  "restrictions": [
+    "No protected 2026 outcomes",
+    "No threshold tuning",
+    "No Replay Explorer changes",
+    "No model promotion",
+    "No merge or deployment"
+  ]
+}

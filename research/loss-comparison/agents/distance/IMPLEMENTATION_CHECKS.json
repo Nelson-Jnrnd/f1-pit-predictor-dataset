@@ -4,8 +4,8 @@
   "checks": 11,
   "passed": true,
   "finite_difference_absolute_tolerances": {
-    "raw_coordinate": 2e-07,
-    "simplex_direction": 3e-07
+    "raw_coordinate": 2e-7,
+    "simplex_direction": 3e-7
   },
   "grids": [
     1,
@@ -22,5 +22,15 @@
     "research/loss-comparison/agents/distance/FORMULA.md": "e578eb1ebc6891285860d5317fd3463ddce383073dfaf3a1dc27f59bdd6173c1"
   },
   "training_performed": false,
-  "outcome_data_read": false
+  "outcome_data_read": false,
+  "constructed_runner_checks": {
+    "passed": true,
+    "checks": 16,
+    "synthetic_only": true,
+    "path": "research/loss-comparison/tests_run.py",
+    "sha256": "f5860adfca5a636bd378c1b5d2ab7dad647f49c026c5020e753c8dca4d6fa585",
+    "race_data_fit": false,
+    "race_outcomes_read": false
+  },
+  "recovery_note": "Runner source reconstructed from full prior tool output and insertion literal after runtime became unavailable. Prior 16-test pass is a historical local result; no new verification, prefit approval or race-data fits are claimed."
 }
