@@ -1,0 +1,36 @@
+{
+  "condition": "DISTANCE",
+  "state": "formula_and_gradient_verified_no_fit",
+  "checks": 11,
+  "passed": true,
+  "finite_difference_absolute_tolerances": {
+    "raw_coordinate": 2e-7,
+    "simplex_direction": 3e-7
+  },
+  "grids": [
+    1,
+    2,
+    3,
+    5,
+    17,
+    87,
+    128
+  ],
+  "source_sha256": {
+    "research/loss-comparison/loss_distance.py": "402d226843afed833712c595a04b2f76e6b37bb55bf59aabe80729fe0e483854",
+    "research/loss-comparison/agents/distance/test_loss_distance.py": "13d54b968a01d5184c8a3a3e97f3206da5f641a391f8e0620a5ebe31a7db3494",
+    "research/loss-comparison/agents/distance/FORMULA.md": "e578eb1ebc6891285860d5317fd3463ddce383073dfaf3a1dc27f59bdd6173c1"
+  },
+  "training_performed": false,
+  "outcome_data_read": false,
+  "constructed_runner_checks": {
+    "passed": true,
+    "checks": 16,
+    "synthetic_only": true,
+    "path": "research/loss-comparison/tests_run.py",
+    "sha256": "f5860adfca5a636bd378c1b5d2ab7dad647f49c026c5020e753c8dca4d6fa585",
+    "race_data_fit": false,
+    "race_outcomes_read": false
+  },
+  "recovery_note": "Runner source reconstructed from full prior tool output and insertion literal after runtime became unavailable. Prior 16-test pass is a historical local result; no new verification, prefit approval or race-data fits are claimed."
+}

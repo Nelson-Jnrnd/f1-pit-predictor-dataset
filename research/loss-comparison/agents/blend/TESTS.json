@@ -1,0 +1,23 @@
+{
+  "owner": "/root/loss_blend",
+  "status": "PASS",
+  "tests": 6,
+  "command": "python research/loss-comparison/agents/blend/test_blend.py -v",
+  "scope": [
+    "fixed1.0additivity",
+    "simplex-directionalgradient",
+    "paddinginvariance",
+    "K1andnoevent",
+    "rowindependence",
+    "both-headchainrule"
+  ],
+  "source_hashes": {
+    "research/loss-comparison/loss_blend.py": "18091afde4ac391cd187ebd9742aa08323123c89d9f1d02d15b4ab6935c8f3c6",
+    "research/loss-comparison/loss_log.py": "678d871a45dd93b5fdde193f57d486bb2f19a352e6471ebb26c5d4d6a051dcd2",
+    "research/loss-comparison/loss_distance.py": "402d226843afed833712c595a04b2f76e6b37bb55bf59aabe80729fe0e483854",
+    "research/loss-comparison/model.py": "6051383f630e5345b8ae870ccc67a0e9ce0546edcb696f3378a415b397a1b87e",
+    "research/loss-comparison/agents/blend/test_blend.py": "415589316ee37a3b5aa3b43c821174799e255133c75c2c4645e9767d48e10013"
+  },
+  "fits_performed": 0,
+  "recorded_at": "2026-12-02T10:00:29.313489+00:00"
+}

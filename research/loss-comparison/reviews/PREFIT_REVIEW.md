@@ -1,0 +1,23 @@
+# Independent pre-fit review
+
+Outcome: PASS on 3 December 2026. Reviewer: `/root/independent_review`, an independent agent reviewer. This completes the review interrupted by the runtime outage. The previous BLOCKED record is preserved separately and in Git history.
+
+Scope: the registered six-arm, six-fold, three-seed comparison (108 fits), its masked probability model, four scoring modules, training/inference runner, data access controls, and evaluation. Exact reviewed source and dependency identities are in `PREFIT_IDENTITIES_2026-12-03.json`; `PREFIT_REVIEW.json` binds the passing outcome to all ten source hashes, including `pipeline/comparison.py`. Issue 70 and draft PR 71 define the work.
+
+## Assessment
+
+The experiment is scientifically coherent as a fixed-budget exploratory comparison. Direct and conditional heads produce the same timing/no-stop outcome space and start with matched distributions. They use the same inputs, hidden capacity, folds, seeds and optimization schedule. The conditional formulation is a legitimate timing distribution, not a flat next-lap classifier. No head or scoring rule is assumed superior before evidence. Different gradient scales and fixed optimization remain interpretation limitations.
+
+The log, categorical Brier, hierarchical distance and fixed blend objectives match their registered definitions. The distance score separates no-stop probability from conditional timing and does not let a model downweight its own timing errors by predicting fewer stops. Event balancing uses only known training episode identities and mean-one weights; it is a distinct hypothesis, not an unbiased replacement for checkpoint likelihood. Masking, probability flooring, terminal handling and derivatives were inspected.
+
+The reader requires the complete 133-race feature-only seal before new targets. Training follows strict race dates, and standardization and episode weights use resolved training rows. Validation targets require all 18 registered forecasts or immutable failures to be sealed first. The runner binds completed payloads, models, fit failures, source, frozen population and review identities; retained failures consume their slots. Exact optimizer/RNG continuation, numerical checks, post-chunk watchdog checks and immutable completion guards were inspected. The watchdog is cooperative rather than a preemptive runtime guarantee.
+
+Evaluation retains the registered eligible population and known-outcome subset; unknowns are explicit. It separates checkpoint warning judgements, distinct stops and consecutive warning episodes, and uses saved actual in-laps for lead times. Five candidate-control comparisons average paired checkpoint differences over seeds before race-cluster uncertainty; the saved single-seed H1 forest remains descriptive. Failed predictions cannot produce a reduced-cohort winner. The fixed 0.23 warning rule is not optimized. The recovered memory-release patch changes buffer lifetimes without changing calculations; strict probability-sum checks now use zero relative tolerance.
+
+## Independent verification
+
+All 64 constructed fixtures were rerun successfully on the exact current source after recovery: model 7, data 10, runner 16, Brier 7, distance 11, blend 6, metrics 7. Full command output is saved in `INDEPENDENT_TEST_RESULTS_2026-12-03.json`. These include numerical gradients, masked and terminal edge cases, exact continuation, train-only preprocessing, access ordering, identity/tamper rejection and failure retention. The seven metrics tests cover score/unknown/warning/episode semantics; they do not constitute a full real-cohort integration run. That remains subject to built-in assertions and the separate result review.
+
+The feature gate was independently executed: 133 sealed races, guarded data-reader SHA `ecea5afcb11f5f8fce05c2ba2e735c211f7efc5af636e99645b03f68beb0e984`, and recovered original feature-builder SHA `98d0f71b72f3399725d0b44dadcb9bad4855d1119492980c0d3723df15673c64`. The authored DATA_CHECKS records exact agreement of 137,821 feature vectors with archived H1; this review verified the restored seals and source identities without reopening race target payloads. Before this passing gate there were zero new label caches, zero real fit seals and no frozen run.
+
+No unresolved blocking or major finding remains. This approves execution of the registered experiment only. Commit the exact source and review before freezing. Do not read protected 2026 outcomes, tune thresholds, change the viewer, promote a model, merge or deploy. A separate independent result review must verify artifacts and conclusions after execution.
