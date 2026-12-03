@@ -146,7 +146,7 @@ def predict_race(output,cache,year,arm,seed,race):
         parts.append(model.forward(X[begin:begin+2048],x['K'][begin:begin+2048],params,fit['head']))
     if time.monotonic()-started>120:raise TimeoutError('Registered120-second inference watchdog')
     p=np.concatenate(parts) if parts else np.empty((0,129))
-    if not np.allclose(p.sum(axis=1),1,atol=1e-12) or not np.isfinite(p).all():raise FloatingPointError('Invalid forecast distribution')
+    if not np.allclose(p.sum(axis=1),1,atol=1e-12,rtol=0) or not np.isfinite(p).all():raise FloatingPointError('Invalid forecast distribution')
     data._save_npz(dest,p=p,K=x['K'],L=x['L'],N=x['N'],key=x['key'],observation_ref=x['observation_ref'],features_sha256=np.asarray(features['features_sha256']),model_sha256=np.asarray(fit['model_sha256']))
     data.atomic_json(meta,dict(binding=binding,model_sha256=fit['model_sha256'],sha256=data.sha(dest),rows=len(p),created_at=now()))
     return dict(arm=arm,seed=seed,forecast_path=str(dest.resolve()),sha256=data.sha(dest))

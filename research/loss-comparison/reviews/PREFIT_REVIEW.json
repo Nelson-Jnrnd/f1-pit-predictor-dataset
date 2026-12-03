@@ -1,30 +1,39 @@
 {
-  "outcome": "BLOCKED",
-  "reviewer": "/root/independent_review",
-  "date": "2026-12-02",
+  "outcome": "PASS",
+  "reviewer": "/root/independent_review (independent agent reviewer)",
+  "date": "2026-12-03",
+  "scope": "Completed independent pre-fit protocol/source review for the registered 108-fit comparison; continuation after runtime outage. Not a result review or model promotion.",
   "issue": "https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset/issues/70",
   "pull_request": "https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset/pull/71",
-  "review_reference": "https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset/pull/71#issuecomment-7347723454",
-  "reason": "Execution environment became unavailable during final independent runner/metrics verification. No exact final-source PASS can be issued.",
-  "source_hashes": null,
-  "independently_verified_constructed_checks_before_outage": 41,
-  "author_and_coordinator_reported_constructed_checks_before_outage": 64,
+  "review_reference": "https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset/pull/71",
+  "source_hashes": {
+    "data.py": "ecea5afcb11f5f8fce05c2ba2e735c211f7efc5af636e99645b03f68beb0e984",
+    "model.py": "6051383f630e5345b8ae870ccc67a0e9ce0546edcb696f3378a415b397a1b87e",
+    "loss_log.py": "678d871a45dd93b5fdde193f57d486bb2f19a352e6471ebb26c5d4d6a051dcd2",
+    "loss_brier.py": "7c30ca6eda00b459cdde416b6f9b3e4b8b46ad8939e46ebddb5088e16830a3c0",
+    "loss_distance.py": "402d226843afed833712c595a04b2f76e6b37bb55bf59aabe80729fe0e483854",
+    "loss_blend.py": "18091afde4ac391cd187ebd9742aa08323123c89d9f1d02d15b4ab6935c8f3c6",
+    "run.py": "048e0e115a9988b09510ac2eaa31a6826f2f5b9eb260856768eb0cdb57af8c3c",
+    "metrics.py": "3ff334dbb3b54bbd839585b5170a39d8d7ebdfe39bfe3c4679f0ee8d2b825ad6",
+    "REGISTRATION.md": "af4d3fb2b32facb3d424f731dc00936f51582124136c5e4d1f9ee4a8e911f231",
+    "../../pipeline/comparison.py": "44a848c23480ace65cc2c41c55e8d573a33b5f9c1b6d6da4d8e15f5ff99e3ff1"
+  },
+  "identities_record": "PREFIT_IDENTITIES_2026-12-03.json",
+  "independently_verified_constructed_checks": 64,
+  "test_evidence": "INDEPENDENT_TEST_RESULTS_2026-12-03.json",
   "new_real_race_fits": 0,
-  "completed_review": "Registered model, losses, data safeguards and metrics inspected. No new scientific blocker found in inspected portions. This is not approval. Latest watchdog/failure-source-hash patches and exact recovered snapshot require final inspection.",
-  "recovery_qualification": "Preserved source was recovered from successful tool payloads and exact subsequent patches. Reported past test results do not verify the reconstructed files.",
-  "remaining_gates": [
-    "Compare recovered source with surviving files and reported hashes; preserve any differing version.",
-    "Independently inspect final runner, registration and metrics; execute final constructed tests.",
-    "Record current source/dependency identities including pipeline/comparison.py.",
-    "Issue explicit independent PASS only after successful current-source checks; commit it before freezing.",
-    "Execute only the 108 registered chronological fits; preserve model/forecast seals and actual-read ledger.",
-    "Obtain a separate independent results review before interpreting or presenting outcomes."
+  "findings": [],
+  "required_execution_controls": [
+    "Commit this passing record and the exact reviewed source before freeze and fitting.",
+    "Freeze source, review, feature population and dependency identities; honor the registered 108-slot budget and retained failures.",
+    "Seal all 18 forecasts/failures for each validation race before newly reading its outcomes.",
+    "No protected 2026 outcomes, threshold search, Replay Explorer changes, model promotion, merge or deployment.",
+    "Separate independent result review is required before interpretation or presentation."
   ],
-  "restrictions": [
-    "No protected 2026 outcomes",
-    "No threshold tuning",
-    "No Replay Explorer changes",
-    "No model promotion",
-    "No merge or deployment"
-  ]
+  "limitations": [
+    "Constructed tests and source inspection establish pre-fit readiness; they do not establish empirical superiority, runtime completion or operational adequacy.",
+    "The seven metrics fixtures directly cover scores, unknown handling, warnings, episodes and denominators; full real-cohort aggregate/reference checks remain execution-time assertions and post-run review obligations.",
+    "Current source includes declared aggregate-buffer release and strict probability-sum tolerance repairs after recovery; those exact bytes were inspected and tested."
+  ],
+  "previous_blocked_reference": "https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset/pull/71#issuecomment-7347723454"
 }

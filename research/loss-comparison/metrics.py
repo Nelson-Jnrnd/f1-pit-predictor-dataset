@@ -44,7 +44,7 @@ def checkpoint_metrics(p, features, labels):
     valid = np.arange(129)[None, :] < K[:, None]
     valid[:, 128] = True
     finite = np.isfinite(p).all(axis=1)
-    if np.any(finite & (~np.isclose(p.sum(axis=1), 1., atol=1e-12))):
+    if np.any(finite & (~np.isclose(p.sum(axis=1), 1., atol=1e-12, rtol=0))):
         raise ValueError('Forecast probability sum mismatch')
     if np.any(np.where(valid & finite[:, None], p < 0, False)) or np.any(np.where(~valid & finite[:, None], p != 0, False)):
         raise ValueError('Invalid canonical probability or padding')
@@ -282,7 +282,11 @@ def aggregate(output, cache):
                 else:
                     parts=stem.split('-');arm,seed=parts[0],int(parts[1])
                 collections[(arm,seed)].append(_read_npz(folder/name))
-    combined={k:concatenate(v) for k,v in collections.items()}
+    # Release per-race buffers as each combined model is assembled.
+    combined={}
+    for identity in list(collections):
+        combined[identity]=concatenate(collections.pop(identity))
+    del collections
     baseline=combined[('H1_REFERENCE',0)]
     if attempts!=130836 or len(baseline['K'])!=122816 or int(baseline['known'].sum())!=93650:
         raise ValueError('Global cohort differs from registered reference')
@@ -290,7 +294,8 @@ def aggregate(output, cache):
     order=np.lexsort((baseline['L'],baseline['key'][:,1],baseline['key'][:,0]))
     expected=baseline['key'][order]
     sorted_rows={}
-    for identity,rows in combined.items():
+    for identity in list(combined):
+        rows=combined.pop(identity)
         idx=np.lexsort((rows['L'],rows['key'][:,1],rows['key'][:,0]));r={k:v[idx] for k,v in rows.items()}
         if not np.array_equal(r['key'],expected) or not np.array_equal(r['known'],baseline['known'][order]) or not np.array_equal(r['j'],baseline['j'][order]):
             raise ValueError('Aggregate model target/cohort mismatch')

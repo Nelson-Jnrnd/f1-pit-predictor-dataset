@@ -1,0 +1,28 @@
+{
+  "source_hashes": {
+    "data.py": "ecea5afcb11f5f8fce05c2ba2e735c211f7efc5af636e99645b03f68beb0e984",
+    "model.py": "6051383f630e5345b8ae870ccc67a0e9ce0546edcb696f3378a415b397a1b87e",
+    "loss_log.py": "678d871a45dd93b5fdde193f57d486bb2f19a352e6471ebb26c5d4d6a051dcd2",
+    "loss_brier.py": "7c30ca6eda00b459cdde416b6f9b3e4b8b46ad8939e46ebddb5088e16830a3c0",
+    "loss_distance.py": "402d226843afed833712c595a04b2f76e6b37bb55bf59aabe80729fe0e483854",
+    "loss_blend.py": "18091afde4ac391cd187ebd9742aa08323123c89d9f1d02d15b4ab6935c8f3c6",
+    "run.py": "048e0e115a9988b09510ac2eaa31a6826f2f5b9eb260856768eb0cdb57af8c3c",
+    "metrics.py": "3ff334dbb3b54bbd839585b5170a39d8d7ebdfe39bfe3c4679f0ee8d2b825ad6",
+    "REGISTRATION.md": "af4d3fb2b32facb3d424f731dc00936f51582124136c5e4d1f9ee4a8e911f231",
+    "../../pipeline/comparison.py": "44a848c23480ace65cc2c41c55e8d573a33b5f9c1b6d6da4d8e15f5ff99e3ff1"
+  },
+  "dependencies": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "sklearn": "1.8.0"
+  },
+  "partition_sha256": "ec0e714a0d45ceeb2a96861806d906b12ec2a75b4bcc21635ae0c127236b28ab",
+  "feature_build_sha256": "0a8fc8efc940829d2b23dcb4fc5c28bbe61d673fb00bffc2fb48c562c7ebb2e7",
+  "feature_builder_sha256": "98d0f71b72f3399725d0b44dadcb9bad4855d1119492980c0d3723df15673c64",
+  "sealed_races": 133,
+  "target_payloads_opened_in_feature_seal": false,
+  "label_caches_before_gate": 0,
+  "real_fit_seals_before_gate": 0,
+  "recovered_commit": "d5425ecc448360bea528f11d7f03a7eb05061cb6"
+}
