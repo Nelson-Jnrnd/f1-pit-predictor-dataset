@@ -1,0 +1,143 @@
+{
+  "outcome": "PASS",
+  "reviewer": "/root/independent_review (independent agent reviewer)",
+  "date": "2026-12-03",
+  "review_type": "Separate full scoped result review with one bounded verification of accepted presentation/report corrections",
+  "pull_request": "https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset/pull/71",
+  "review_reference": "https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset/pull/71#issuecomment-7373221581",
+  "source_hashes": {
+    "data.py": "ecea5afcb11f5f8fce05c2ba2e735c211f7efc5af636e99645b03f68beb0e984",
+    "model.py": "6051383f630e5345b8ae870ccc67a0e9ce0546edcb696f3378a415b397a1b87e",
+    "loss_log.py": "678d871a45dd93b5fdde193f57d486bb2f19a352e6471ebb26c5d4d6a051dcd2",
+    "loss_brier.py": "7c30ca6eda00b459cdde416b6f9b3e4b8b46ad8939e46ebddb5088e16830a3c0",
+    "loss_distance.py": "402d226843afed833712c595a04b2f76e6b37bb55bf59aabe80729fe0e483854",
+    "loss_blend.py": "18091afde4ac391cd187ebd9742aa08323123c89d9f1d02d15b4ab6935c8f3c6",
+    "run.py": "048e0e115a9988b09510ac2eaa31a6826f2f5b9eb260856768eb0cdb57af8c3c",
+    "metrics.py": "3ff334dbb3b54bbd839585b5170a39d8d7ebdfe39bfe3c4679f0ee8d2b825ad6",
+    "REGISTRATION.md": "af4d3fb2b32facb3d424f731dc00936f51582124136c5e4d1f9ee4a8e911f231",
+    "../../pipeline/comparison.py": "44a848c23480ace65cc2c41c55e8d573a33b5f9c1b6d6da4d8e15f5ff99e3ff1"
+  },
+  "freeze_sha256": "eb3c91ef5ebd0aabef007a6a1a127d4d2406daf612ffefe8721b65e758c475a3",
+  "summary_sha256": "6f7cef392ad6de6645a9c90b593c6e597859b0cef8e15a500f8f7d7d7dcf7bdf",
+  "presentation": {
+    "verified_sequence": 5,
+    "slides": 9,
+    "all_nine_slides_visually_inspected": true,
+    "native_chart_values_verified_against_saved_display_data": true,
+    "bounded_edit_chart_regression_check": "All chart categories, series names and exact values identical between seq4 andseq5"
+  },
+  "delivery_files_sha256": {
+    "F1_Learning_Loss_Comparison_Report.md": "98163ae8269f9f1f8d79c3423fb177b921fbd33935fb4cf0a34cd07e30f89897",
+    "F1_Learning_Loss_Comparison_Source_Note.md": "be484de607e0d12be8ff17de87bdf4c41d30bc5279d1d7a108a35fabb710ffc8",
+    "display.json": "893331bf3396fbc41e3dac8a8d6066d40302b5c30f245a16b2fc0eae175c880a",
+    "displayed_forecast_lap14.csv": "20334b470f7cf88dd16d8ee1bb62914ee299743ae4760990b3d2bcb14153e1d3",
+    "displayed_warning_traces.csv": "b3b89ad956749f0715a51db3a1d5114fa2af46997c0c45ab154c042d10544332",
+    "deck_template.js": "87a61c7d9a8b968a4c8c3e46fe3153f372be1b491a7fa87e7c9b45e3d2da80c0",
+    "deck_callback.js": "63c0ed9bce3460826d3225fac28a64e64bab0aa63c1c61c75257ac4ff9b08e44"
+  },
+  "hypothesis_notes_sha256": {
+    "blend": "6fb3f83ed47f0df39f5d3979e4708498185a8fe6292da12481d55abeca78e0c1",
+    "brier": "f7160856b7ef0b8f22bb83cc636eb28c4b957333b4b3f5061d7336a3e55a3013",
+    "conditional": "7f7ed853e0e6e4ae05d8b4039cc9ec3f0465eee88b62c696218e1b7e40f7cd91",
+    "distance": "898401701f0c859398962f4fd5477183b6e094d48bbfade7acf67e3ab5b9d0a0",
+    "event_weights": "fdef23634274da6313c4eb0c8eb00ed6ae85e815b453d242e65feeecb8d72e2d"
+  },
+  "verification": {
+    "real_fits": 108,
+    "conditions": 6,
+    "folds": 6,
+    "seeds": 3,
+    "epochs_each": 30,
+    "failed_fits": 0,
+    "validation_races": 115,
+    "all18_saved_forecasts_precede_each_validation_outcome_access": true,
+    "attempts": 130836,
+    "eligible": 122816,
+    "known_timing": 93650,
+    "unknown_timing": 29166,
+    "indeterminate_attempts_without_forecast": 8020,
+    "new_prediction_rows_independently_recomputed": 2210688,
+    "historical_H1_rows_reproduced": 122816,
+    "model_forward_checkpoints_independently_reproduced": 6210,
+    "training_only_preprocessing_and_weights_recomputed_all_folds": true,
+    "all_19_runs_warning_metrics_independently_recomputed": true,
+    "all_five_paired_uncertainty_comparisons_independently_recomputed": true,
+    "complete_per_year_archives_verified": 6
+  },
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "Major",
+      "finding": "Hypothesis notes implied adoption of H1 research forest.",
+      "resolution": "BLEND/DISTANCE and central artifacts now consistently identify saved research reference without viewer/model promotion.",
+      "status": "RESOLVED"
+    },
+    {
+      "id": "R2",
+      "severity": "Minor",
+      "finding": "Literal three-lap wording omitted the short-grid/open-final exception.",
+      "resolution": "DISTANCE qualification, central report/source note and visible slide7 definition preserve the registered min(3,K) window.",
+      "status": "RESOLVED"
+    },
+    {
+      "id": "R3",
+      "severity": "Major",
+      "finding": "8,020 non-forecasted attempts were called ineligible, while original statuses are indeterminate.",
+      "resolution": "Main report, source note, display cohort key, hypothesis note and slide8/notes corrected; exact original statuses independently counted.",
+      "status": "RESOLVED"
+    },
+    {
+      "id": "R4",
+      "severity": "Minor",
+      "finding": "Open-final group probability rounded to apparent zero.",
+      "resolution": "Slide6 now displays0.02% and explicitly states labels rounded/open region.",
+      "status": "RESOLVED"
+    },
+    {
+      "id": "R5",
+      "severity": "Minor",
+      "finding": "Visible warning illustration did not define stop-soon horizon for a novice.",
+      "resolution": "Single bounded re-review of native sequence5 confirms visible next-three-driver-laps definition plus final-open exception, no layout or numeric regressions.",
+      "status": "RESOLVED"
+    }
+  ],
+  "unresolved_findings": [],
+  "review_evidence": [
+    "RESULT_ARTIFACT_AUDIT.json",
+    "RESULT_SUPPLEMENT_AUDIT.json",
+    "RESULT_LABEL_CACHE_BINDINGS.json",
+    "RESULT_DISPLAY_AUDIT.json",
+    "RESULT_STORY_INPUT_SOURCES.json",
+    "RESULT_STORY_FINAL_CHECK.json",
+    "RESULT_UNAVAILABLE_ACCOUNTING.json",
+    "RESULT_ARCHIVE_AUDIT.json",
+    "RESULT_NATIVE_SEQ4_INSPECTION.json",
+    "RESULT_NATIVE_SEQ5_VERIFICATION.json"
+  ],
+  "assessment": "The reported fixed-budget comparisons and genuine-race illustration are supported. No convincing complete-forecast improvement from the tested loss/head alternatives is established. More detections under event weighting coincide with poorer ordinary-checkpoint probabilities and greater false-warning burden. The saved H1 forest remains descriptive research reference; no operational adoption follows.",
+  "limitations": [
+    "These are historically exposed pre-2026 development comparisons, not untouched confirmation.",
+    "Fixed small learner, settings, three seeds and thirty epochs do not establish best attainable performance for any loss family.",
+    "Five comparisons are exploratory/unadjusted and omit selection uncertainty.",
+    "Warnings are offline fixed-cutoff diagnostics; no matched-false-burden policy or live alert service is evaluated.",
+    "29,166 unknown outcomes and8,020 indeterminate attempts remain explicit."
+  ],
+  "restrictions_confirmed": [
+    "No protected2026 outcome read in registered ledger",
+    "No threshold search or extra fit",
+    "No model promotion or viewer change",
+    "No merge/deployment by this review"
+  ],
+  "preservation": "All six per-year ZIP complete file sets and each member byte hash independently match saved runs. Source note lists confirmed archive receipts. Core packaging/final publication receipts are coordinator delivery steps and must include this review.",
+  "post_review_metadata_append": {
+    "file": "F1_Learning_Loss_Comparison_Source_Note.md",
+    "before_sha256": "74784da0c2e05bd636575a794a20f6f37f6d86c187818445be54339ef79518e7",
+    "after_sha256": "be484de607e0d12be8ff17de87bdf4c41d30bc5279d1d7a108a35fabb710ffc8",
+    "changes": "Appended confirmed Core evidence retrieval URL and independently authored/read-back result PASS comment only. No scientific claims or figures changed.",
+    "core_contains": "Prior reviewed snapshot before this retrieval-metadata appendix."
+  },
+  "public_redaction": {
+    "note": "Private presentation and evidence-container identifiers were removed for public publication. The full original review is preserved privately. Verdict, source and delivery hashes, numerical checks and limitations are unchanged.",
+    "private_original_sha256": "574bdad6492b3d02e2c9e2ed430ec2c2ce86fbedd52d5ba7cc40c20c79d99104"
+  }
+}
