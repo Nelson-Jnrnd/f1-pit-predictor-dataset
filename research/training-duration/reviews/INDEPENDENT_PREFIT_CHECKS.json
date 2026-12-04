@@ -1,0 +1,25 @@
+{
+  "outcome": "PASS",
+  "date": "2026-12-04",
+  "reviewer": "/root/independent_review",
+  "independent_constructed_tests": 19,
+  "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python tests_duration.py",
+  "result": "Ran19tests in0.131s; OK; exit0",
+  "source_hashes": {
+    "duration.py": "8144f345aa28243a1317aed4510b34a8858ae922a9327e9b12fb897a3b2facaa",
+    "tests_duration.py": "c10fc02a76a28e9b61a7bc0bcdd3a80c8219c431cf7f0c9fe694a2c629cad5c8",
+    "REGISTRATION.md": "b20adde7f1d372fa80ed9f8671eacf21f09aa1cadc1d276a2a53c98d62f0a8ce"
+  },
+  "dependencies": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "sklearn": "1.8.0"
+  },
+  "original_bound_files_verified": 1840,
+  "original_bindings_digest": "5460f6daa04482616b6da19ffa6801937ad1eeadf0d238e678afecf04e4923c1",
+  "original_state_checks": "All36 epoch30 model/optimizer/RNG checkpoints, prepared scaler identities and existing forecasts hash-verified; checkpoint parameters equal saved model parameters; optimizer steps match30epochs. Only scaler tensors were read from prepared training files.",
+  "new_duration_run_existed_before_PASS": false,
+  "new_race_fits_by_reviewer": 0,
+  "new_diagnostic_validation_outcomes_read_by_reviewer": 0
+}

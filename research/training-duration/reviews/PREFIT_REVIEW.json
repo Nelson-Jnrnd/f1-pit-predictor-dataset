@@ -1,0 +1,72 @@
+{
+  "outcome": "PASS",
+  "date": "2026-12-04",
+  "reviewer": "/root/independent_review (independent agent reviewer)",
+  "scope": "Full scoped pre-fit protocol/source review of the bounded training-duration diagnostic, including verification of accepted source corrections. Separate results review remains required.",
+  "issue": "https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset/issues/72",
+  "pull_request": "https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset/pull/73",
+  "review_reference": "https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset/pull/73#issuecomment-7407501616",
+  "source_hashes": {
+    "duration.py": "8144f345aa28243a1317aed4510b34a8858ae922a9327e9b12fb897a3b2facaa",
+    "tests_duration.py": "c10fc02a76a28e9b61a7bc0bcdd3a80c8219c431cf7f0c9fe694a2c629cad5c8",
+    "REGISTRATION.md": "b20adde7f1d372fa80ed9f8671eacf21f09aa1cadc1d276a2a53c98d62f0a8ce"
+  },
+  "original_source_commit": "70db7bc87a74f4bc33e7cf9fde17f85ef9632f3b",
+  "original_source_hashes": {
+    "../../pipeline/comparison.py": "44a848c23480ace65cc2c41c55e8d573a33b5f9c1b6d6da4d8e15f5ff99e3ff1",
+    "REGISTRATION.md": "af4d3fb2b32facb3d424f731dc00936f51582124136c5e4d1f9ee4a8e911f231",
+    "data.py": "ecea5afcb11f5f8fce05c2ba2e735c211f7efc5af636e99645b03f68beb0e984",
+    "loss_blend.py": "18091afde4ac391cd187ebd9742aa08323123c89d9f1d02d15b4ab6935c8f3c6",
+    "loss_brier.py": "7c30ca6eda00b459cdde416b6f9b3e4b8b46ad8939e46ebddb5088e16830a3c0",
+    "loss_distance.py": "402d226843afed833712c595a04b2f76e6b37bb55bf59aabe80729fe0e483854",
+    "loss_log.py": "678d871a45dd93b5fdde193f57d486bb2f19a352e6471ebb26c5d4d6a051dcd2",
+    "metrics.py": "3ff334dbb3b54bbd839585b5170a39d8d7ebdfe39bfe3c4679f0ee8d2b825ad6",
+    "model.py": "6051383f630e5345b8ae870ccc67a0e9ce0546edcb696f3378a415b397a1b87e",
+    "run.py": "048e0e115a9988b09510ac2eaa31a6826f2f5b9eb260856768eb0cdb57af8c3c"
+  },
+  "original_freeze_sha256": "eb3c91ef5ebd0aabef007a6a1a127d4d2406daf612ffefe8721b65e758c475a3",
+  "verification_record": "INDEPENDENT_PREFIT_CHECKS.json",
+  "independent_constructed_tests": 19,
+  "original_bound_files_verified": 1840,
+  "original_bindings_digest": "5460f6daa04482616b6da19ffa6801937ad1eeadf0d238e678afecf04e4923c1",
+  "budget": {
+    "maximum_continuation_trajectories": 36,
+    "starting_epoch": 30,
+    "maximum_additional_epochs_each": 210,
+    "candidate_durations": [
+      30,
+      60,
+      120,
+      240
+    ],
+    "possible_new_snapshot_exports": 108,
+    "fresh_epoch30_reruns": 0
+  },
+  "findings_resolved": [
+    "Post-full-training-score and post-serialization watchdog checks prevent success sealing beyond the registered budget.",
+    "Orphan forecast payloads are rejected rather than recomputed/replaced.",
+    "2025 publication verification is enforced at the actual internal continuation/prepared-training boundary as well as public entrypoints and validation reader.",
+    "Original and current dependency identities must match.",
+    "All72 forecast/failure identities and canonical probability/key/padding/floor checks precede diagnostic target access.",
+    "The protocol distinguishes same-score training/validation comparisons from own/weighted-loss versus natural-NLL mismatches when discussing overfitting."
+  ],
+  "unresolved_findings": [],
+  "assessment": "Scientifically coherent fixed-width duration diagnostic. The2024-only common three-seed duration rule, shortest-within1e-12 tie rule, complete-cohort requirement and immutable published choice before2025 access prevent a new outer-score selection stage. Existing30 remains eligible. All predetermined durations are generated; failed selected outer candidates remain incomplete without fallback.",
+  "limits": [
+    "Both seasons are already-exposed development evidence; chronology in this execution does not create an untouched holdout.",
+    "Continuation tests extra training under the same optimizer and size; it cannot establish capacity adequacy, each loss family best performance or universal superiority.",
+    "Interpret corresponding training/validation scores; falling weighted/own training loss alone with worsening natural validation NLL does not prove overfitting.",
+    "Six selected-versus30 comparisons are exploratory, unadjusted and omit selection uncertainty.",
+    "No result or model promotion is approved by this pre-fit review."
+  ],
+  "execution_requirements": [
+    "Commit exact source and this passing record on the task branch before freezing/fitting.",
+    "Keep original experiment immutable; resume only exact registered new optimizer/RNG state.",
+    "Seal every year-wide72-entry per-race candidate set before new diagnostic validation target access.",
+    "Publish and verify the exact2024 choice commitment before any2025 continuation/training or scoring.",
+    "Preserve failed trajectories and forecasts without replacement, fallback or reduced-cohort winner.",
+    "No protected2026 outcomes, threshold or architecture changes, viewer modification, model promotion, merge or deployment.",
+    "Obtain separate independent results/curves/figure review before presenting conclusions."
+  ],
+  "publication_privacy": "This public review contains no private retrieval URLs, native presentation IDs or evidence-container IDs."
+}
