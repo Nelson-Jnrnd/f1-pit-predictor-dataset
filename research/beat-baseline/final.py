@@ -38,6 +38,9 @@ if __name__ == "__main__":
         res = {n: (h, q) for n, h, q in pool.map(fit, [(n, path) for n in sorted(CANDIDATES, key=lambda n: n != "boost_xt")])}
     te = f[f.season == 2025].reset_index(drop=True)
     test_s = scores(te, {n: h for n, (h, _) in res.items()}, res["B0"][1])
+    te[["season", "round", "driver", "lap", "y"]].assign(
+        **{f"soon_{n}": v[1] for n, v in test_s.items()}, **{f"loss_{n}": v[0] for n, v in test_s.items()}
+    ).to_parquet(out.replace(".json", "-2025.parquet"))
     report = {}
     for n in dev_s:
         cut = S.best_threshold(S.soon_label(dv), dev_s[n][1]); report[n] = {}
