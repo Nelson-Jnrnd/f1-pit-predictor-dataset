@@ -34,6 +34,26 @@ The blend beats both references on 2025 (23 races, 25,246 checkpoints). Lower lo
 - Two alerts in three are still false at that setting. The blend also states slightly high chances between 5% and 40%.
 - These numbers cannot be compared with the older 2.16 for H1: the races, data source and known outcomes differ.
 
+## Follow-up: false alerts (2021-2024 only)
+
+This work reads neither 2025 nor 2026. An alert is a chance of a stop within three laps, cut so that half of the positives are caught.
+
+- Most false alerts are early, not baseless. The car stops within 8 laps in 67% of alerts and never stops again in 8% of them.
+- 84% of the unbroken runs of alerts reach a stop within three laps. A run lasts 6.8 laps on average.
+- The model catches 59% of the positives before green-flag stops and 20% before stops under a safety car, VSC or red flag.
+- 77% of false alerts fall between 20% and 60% of the race. Silverstone has the most, 8% of the total.
+
+Two separate models, one for green-flag stops and one for the others, do not fix this:
+
+| Model | Log loss | Gain over the current blend (95% interval) | Precision at half recall |
+| --- | ---: | --- | ---: |
+| Current blend | 2.1206 | reference | 33.1% |
+| Split, direct | 2.1266 | -0.0061 (-0.0139 to +0.0015) | 32.3% |
+| Split, factored | 2.1175 | +0.0030 (-0.0059 to +0.0125) | 33.0% |
+| Split, both averaged | 2.1198 | +0.0008 (-0.0062 to +0.0078) | 33.0% |
+
+The current blend stays the chosen model. Run `errors.py`, `split.py` and `split_score.py` to reproduce this.
+
 ## Data
 
 - 2018-2022: the CSV files of this repository. 2023-2025: OpenF1. Pit visits from Jolpica correct OpenF1 stop dates. Total: 166 races.
