@@ -1,39 +1,30 @@
 # Stop probabilities per car
 
-A page that replays 2024 and 2025 races lap by lap. For each car it shows the chance of a tyre stop within 3 laps and within 8 laps, with two colours:
+A page that replays the races of 2024, 2025 and 2026 lap by lap. For each car it shows the chance of a tyre stop within 3 laps and within 8 laps, with two colours:
 
 - **Imminent:** at least 40% within 3 laps.
 - **Probable:** at least 50% within 8 laps.
 
-The model is the blend frozen in `../beat-baseline`. It has not changed. The two cuts were chosen on 2021-2024.
+The model is the blend of `../beat-baseline`, retrained after the stop correction described there. Its settings have not changed. The two cuts were chosen on 2021-2024.
 
 ## Can the percentages be trusted?
 
-On average yes, within a margin. "Seen" is how often the stop really came. Brackets are 95% intervals from resampling whole races.
+Roughly, but they have been too high since 2025. "Seen" is how often the stop really came. Brackets are 95% intervals from resampling whole races.
 
-| Announced within 8 laps | Seen 2021-2024 | Seen 2025 |
-| --- | --- | --- |
-| 20-30% | 26% (22 to 30) | 22% (15 to 29) |
-| 40-50% | 45% (38 to 51) | 35% (28 to 41) |
-| 60-70% | 61% (55 to 68) | 60% (50 to 71) |
-| 80-90% | 88% (83 to 93) | 84% (76 to 91) |
+| Announced within 8 laps | Seen 2021-2024 | Seen 2025 | Seen 2026 |
+| --- | --- | --- | --- |
+| 20-30% | 26% (22 to 30) | 21% (14 to 28) | 23% (16 to 31) |
+| 40-50% | 45% (39 to 51) | 35% (28 to 42) | 31% (22 to 42) |
+| 60-70% | 60% (54 to 67) | 60% (51 to 71) | 58% (50 to 68) |
+| 80-90% | 89% (83 to 94) | 83% (75 to 91) | 80% (74 to 87) |
 
-- In 2025 the model is too confident between 10% and 60%.
-- No correction is applied. One fitted on earlier seasons gave a clearly worse log loss in 2022 and 2024 and almost no change in 2023 and 2025. The error changes direction from season to season.
-- Under a safety car, VSC or red flag, the 3-lap chance is too low: 8% announced, 15% seen in 2021-2024. The page shows a warning.
+- No correction is applied. One fitted on earlier seasons was tested up to 2025: it made 2022 and 2024 worse and changed almost nothing in 2023 and 2025. It was not tried on 2026, which was scored once with everything frozen.
+- Under a safety car, VSC or red flag, the 3-lap chance was too low in 2021-2024 (6% announced, 10% seen) and in 2026 (5% against 9%), but too high in 2025 (6% against 4%).
 
-| Colour | Right 2021-2024 | Right 2025 | Stops flagged 2025 | Right for a random lap, 2025 |
-| --- | ---: | ---: | ---: | ---: |
-| Imminent | 52% | 47% | 22% | 8% |
-| Probable | 68% | 63% | 53% | 22% |
-
-2025 had already been scored once in `../beat-baseline`, so it is not a blind test. 2026 was not read.
-
-## Doubtful stops in the data
-
-366 of the 4,035 recorded stops since 2021 look like the car kept its tyres: same compound, and the tyre age goes on. Examples are Australia 2025 (41) and Canada 2025 (49). The likely causes are laps through the pit lane and red flags without a tyre change.
-
-The blend was trained and scored with these stops. Removing the 16 races with at least five of them leaves the conclusions above unchanged (`calibration.json`, `doubtful_stops`). The page marks the affected races. Fixing this means rebuilding the table and refitting the models, which is not done here.
+| Colour | Right 2021-2024 | Right 2025 | Right 2026 | Random lap 2026 | Stops flagged 2026 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Imminent | 53% | 46% | 40% | 9% | 21% |
+| Probable | 68% | 61% | 58% | 23% | 57% |
 
 ## Status
 
@@ -41,13 +32,13 @@ This is exploratory work, like `../beat-baseline`. It does not follow the full V
 
 ## Run
 
-`checkpoints.parquet`, `laps.parquet` and `DEV_DIR` come from `../beat-baseline`.
+`checkpoints.parquet`, `laps.parquet` and `DEV_DIR` come from `../beat-baseline`. `OUT_2026` and `RAW_2026` come from `../season-2026`.
 
 ```sh
 pip install -r ../beat-baseline/requirements.txt
 python forecast.py checkpoints.parquet DEV_DIR forecasts.parquet     # fits the 2025 models once, a few minutes
 python calibrate.py forecasts.parquet laps.parquet calibration.json
-python export.py forecasts.parquet laps.parquet calibration.json SITE
-python test_forecasts.py forecasts.parquet SITE
+python export.py forecasts.parquet laps.parquet calibration.json SITE OUT_2026 RAW_2026
+python test_forecasts.py forecasts.parquet SITE OUT_2026/forecasts-2026.parquet
 python -m http.server --directory SITE
 ```

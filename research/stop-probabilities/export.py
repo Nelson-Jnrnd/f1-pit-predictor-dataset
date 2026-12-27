@@ -1,6 +1,7 @@
 """Write the data the page reads: one record per race, one file per season, plus the reliability table.
 
-Usage: export.py FORECASTS.parquet laps.parquet calibration.json OUT_DIR
+Usage: export.py FORECASTS.parquet laps.parquet calibration.json OUT_DIR OUT_2026 RAW_2026
+OUT_2026 and RAW_2026 are the folders of ../season-2026/replay.py. Its scores join the reliability table.
 """
 import csv, json, shutil, sys
 from pathlib import Path
@@ -14,7 +15,7 @@ CODES = {1: "VER", 2: "SAR", 3: "RIC", 4: "NOR", 5: "BOR", 6: "HAD", 7: "DOO", 1
 FIELDS = ["lap", "position", "p3", "p8", "none", "compound", "age", "stops", "must_change", "track", "next_stop"]
 
 
-def race(g, name, doubtful):
+def race(g, name, doubtful, codes=CODES):
     """Rows in lap order for each driver. Chances are in tenths of a percent, as whole numbers."""
     g = g.sort_values(["driver", "lap"]); d = pd.DataFrame(index=g.index)
     d["lap"], d["position"] = g.lap, g.position.astype(int)
@@ -22,7 +23,7 @@ def race(g, name, doubtful):
     d["compound"], d["age"], d["stops"], d["must_change"] = (g[k].astype(int) for k in ("compound", "age", "stops", "must_change"))
     d["track"] = (g.red > 0) * 3 + ((g.red == 0) & (g.sc > 0)) * 2 + ((g.red == 0) & (g.sc == 0) & (g.vsc > 0)) * 1
     d["next_stop"] = (g.lap + 1 + g.y).where(g.y >= 0, 0)
-    cars = {str(n): dict(code=CODES[n], team=x.team.iloc[-1], rows=d.loc[x.index, FIELDS].astype(int).to_numpy().tolist()) for n, x in g.groupby("driver")}
+    cars = {str(n): dict(code=codes[n], team=x.team.iloc[-1], rows=d.loc[x.index, FIELDS].astype(int).to_numpy().tolist()) for n, x in g.groupby("driver")}
     return dict(round=int(g["round"].iloc[0]), name=name, date=str(g.date.iloc[0])[:10], laps=int(g.N.iloc[0]), doubtful=doubtful, fields=FIELDS, cars=cars)
 
 
@@ -34,4 +35,13 @@ if __name__ == "__main__":
         races = [race(g, names[season, r], int(bad[season, r])) for r, g in f[f.season == season].groupby("round")]
         lines = ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in races)
         (out / f"races-{season}.json").write_text(f"[\n{lines}\n]\n", encoding="utf-8")
-    shutil.copy(sys.argv[3], out / "calibration.json"); shutil.copy(HERE / "index.html", out / "index.html")
+    # 2026: the frozen models, replayed once
+    new, raw = Path(sys.argv[5]), Path(sys.argv[6]); g26 = pd.read_parquet(new / "forecasts-2026.parquet")
+    codes = {d["driver_number"]: d["name_acronym"] for d in json.loads((raw / "drivers.json").read_text())}
+    names = {r["round"]: r["name"] for r in json.loads((raw / "results.json").read_text())}
+    lines = ",\n".join(json.dumps(race(g, names[r], 0, codes), ensure_ascii=False, separators=(",", ":")) for r, g in g26.groupby("round"))
+    (out / "races-2026.json").write_text(f"[\n{lines}\n]\n", encoding="utf-8")
+    cal, test = json.loads(Path(sys.argv[3]).read_text()), json.loads((HERE.parent / "season-2026" / "results.json").read_text())
+    for w in ("within_3", "within_8"): cal[w]["2026"] = test["reliability"][w]
+    cal["levels"]["2026"] = test["levels"]
+    (out / "calibration.json").write_text(json.dumps(cal, indent=1)); shutil.copy(HERE / "index.html", out / "index.html")
