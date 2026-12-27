@@ -1,0 +1,54 @@
+/* Tyre colours belong to the tyres, so chances use one colour of their own. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151517);--ink:light-dark(#17171a,#f4f4f2);--soft:light-dark(#5b5c62,#b0b1b7);--line:light-dark(#d9d9dc,#3a3b40);
+--hot:light-dark(#d4006e,#ff3d97);--hotsoft:light-dark(#fbc9e0,#6b1a43);--lane:light-dark(#f1f1f2,#232427);
+/* Chosen cars, in the order they were chosen. None is a tyre colour or the chance colour. */
+--c0:light-dark(#17171a,#ffffff);--c1:light-dark(#00808a,#3cc9d3);--c2:light-dark(#7446d8,#ab8bff);--c3:light-dark(#a0561a,#e59a5c);--c4:light-dark(#6d7480,#9aa3b1);--c5:light-dark(#4a6100,#b3cf4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Titillium Web",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+header,main,footer,#player,#alert{padding-inline:max(16px,calc((100vw - 1280px)/2))}
+h1{font-size:22px;line-height:1.1;margin:0}h2{font-size:clamp(23px,3.4vw,34px);line-height:1.12;margin:0 0 14px;text-wrap:balance}h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}.note{color:var(--soft);font-size:14px}.wait{padding-block:80px}
+button,select{font:600 16px/1.1 "Titillium Web",system-ui,sans-serif;min-height:44px;color:inherit}
+:focus-visible{outline:3px solid #2f7de0;outline-offset:2px}
+
+header{padding-top:16px;border-bottom:1px solid var(--line)}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-block:10px 14px}.ctl label,#hl{font-size:14px;color:var(--soft)}
+select,.ctl button{width:100%}select,.ctl button,#pick button{padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.seg{display:flex}.seg button:first-child{border-radius:6px 0 0 6px;border-right:0}.seg button:last-child{border-radius:0 6px 6px 0}
+.ctl button[aria-pressed=true],#pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#alert{margin:0;padding-block:10px;max-width:none;background:var(--ink);color:var(--bg);font-weight:600}
+@media(min-width:760px){header{display:grid;grid-template-columns:1fr minmax(0,560px);align-items:center}h1{font-size:30px}}
+
+.tyre{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:#1b1b1d;border:3px solid var(--t);color:#fff;font:700 12px/1 "Titillium Web",sans-serif;box-shadow:0 0 0 1px light-dark(#0003,#fff3)}.tyre.pit{border-color:#8a8b90}
+
+svg text{fill:var(--soft);font-size:14px}svg .end{fill:var(--ink);font-weight:700}
+.grid{stroke:var(--line)}.line{fill:none;stroke-width:3;stroke-linejoin:round}
+/* Map */
+.map{padding-block:16px 24px}.map svg{display:block;width:100%;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft);margin-bottom:10px}.key>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.key i:not(.tyre){width:18px;height:12px;background:var(--hot)}.key .k-heat{opacity:.55}.key i.k-next{outline:1px solid var(--hot);background:var(--hotsoft)}.key i.k-stop{width:3px;height:16px;background:var(--ink)}.key i.k-true{width:10px;height:10px;background:var(--ink);transform:rotate(45deg)}
+.heat,.next{fill:var(--hot)}.next{stroke:var(--hot);stroke-width:1}.stop,.true{fill:var(--ink)}.true{stroke:var(--bg);stroke-width:1.5}.own{fill:var(--lane)}.stint{stroke:light-dark(#77787e,#0000);stroke-width:.6}
+.now{stroke:var(--ink);stroke-width:2}svg .nowt,svg .code,svg .p{fill:var(--ink);font-weight:700}svg .p{font-weight:600}svg .p.hot{fill:var(--hot);font-weight:700}svg .out{fill:var(--soft);font-weight:400}
+footer{padding-block:8px 36px}ul{margin:0;padding-left:20px;max-width:76ch}li{margin-bottom:6px}
+#player{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;padding-block:8px;background:var(--bg);border-top:1px solid var(--line)}
+#player button{flex:none;width:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}#player #play{background:var(--ink);color:var(--bg)}
+#lap{flex:1;height:44px;margin:0;accent-color:var(--hot)}#lapn{font-weight:700;white-space:nowrap;min-width:62px;text-align:right}
+/* Titles change with the lap: a fixed height keeps the view still during replay. */
+@media(max-width:759px){#view h2{min-height:2.24em}}
+
+/* Chosen cars */
+main{display:grid;gap:0 48px;padding-bottom:16px}
+#pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:14px}#pick>:is(#chips,select){grid-column:1/-1}
+#chips{display:flex;flex-wrap:wrap;gap:8px}#chips:empty{display:none}#chips button{border-left:6px solid var(--c);font-weight:700;cursor:pointer}#chips span{font-weight:400;margin-left:4px}
+button:disabled,select:disabled{opacity:.5}
+#panel{padding-block:20px;border-top:1px solid var(--line)}#panel h2{font-size:24px;margin-bottom:8px}#panel h3{margin-top:22px}
+#panel svg{display:block;width:100%;height:240px;overflow:visible}
+table{width:100%;border-collapse:collapse}thead th{font-size:14px;font-weight:400;color:var(--soft);text-align:right;vertical-align:bottom;padding:4px}thead th:first-child{text-align:left}
+tbody th{text-align:left;padding:8px 4px 8px 10px;border-left:4px solid var(--c);font-size:19px;line-height:1.1}tbody td{text-align:right;padding:8px 4px;font-size:18px}tbody tr:not(.truth){border-top:1px solid var(--line)}
+table small{display:block;font-size:13px;font-weight:400;color:var(--soft);white-space:nowrap}.ty{line-height:1.1}td.hot{color:var(--hot);font-weight:700}.truth td{text-align:left;font-size:14px;padding:0 4px 8px 14px}
+dd{margin:0}.ctl{align-items:end}
+.pair{padding-block:10px;border-top:1px solid var(--line)}.pair p{margin:0 0 6px}.pair dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.pair div{padding:8px 12px;background:var(--lane);border-radius:6px}.pair dt{font-size:14px}.pair dd b{font-size:24px}.pair small{display:block;font-size:13px;color:var(--soft)}.pair .none{color:var(--soft)}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}#panel{border:0;position:sticky;top:0;align-self:start}#pick{display:flex;flex-wrap:wrap}#pick>select{width:220px}}

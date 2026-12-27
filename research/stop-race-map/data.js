@@ -1,6 +1,8 @@
 // The only file that knows where the forecasts come from and how they are stored.
 // The views receive plain objects, so new forecasts only mean new files in data/.
 const SEASONS = [2025, 2024];
+// Set to true once data/undercut-<season>.json exists. Until then the page says that no estimate is available.
+const ESTIMATES = false;
 const LEVELS = { 3: { at: 0.4, name: 'imminent' }, 8: { at: 0.5, name: 'probable' } };
 const TYRES = {
   0: { letter: 'S', name: 'tendres', color: '#e0322b' },
@@ -23,7 +25,7 @@ async function getJSON(url) {
 }
 
 // Rows are read by field name, so columns may be added or reordered.
-function toRace(season, raw) {
+function toRace(season, raw, times, pairs) {
   const index = Object.fromEntries(raw.fields.map((name, i) => [name, i]));
   const short = raw.name.replace(' Grand Prix', '');
   const cars = Object.entries(raw.cars).map(([number, car]) => {
@@ -36,12 +38,36 @@ function toRace(season, raw) {
         mustChange: !!get('must_change'), track: get('track'), nextStop: get('next_stop') || null,
       });
     }
-    return { number, code: car.code, team: car.team, laps, last: Math.max(...laps.keys()) };
+    return { number, code: car.code, team: car.team, laps, times: times?.[number] || [], last: Math.max(...laps.keys()) };
   });
-  return { id: `${season}-${raw.round}`, season, name: COUNTRIES[short] || short, laps: raw.laps, doubtful: raw.doubtful, cars };
+  return { id: `${season}-${raw.round}`, season, name: COUNTRIES[short] || short, laps: raw.laps, doubtful: raw.doubtful, cars, pairs };
 }
 
-const loadSeason = async season => (await getJSON(`data/races-${season}.json`)).map(raw => toRace(season, raw));
+// Pairs are keyed by lap and car numbers. "behind" is the car that would try to get past.
+function toPairs(raw) {
+  const pairs = new Map(), index = Object.fromEntries(raw.fields.map((name, i) => [name, i]));
+  for (const row of raw.rows) {
+    const get = name => (name in index ? row[index[name]] ?? null : null);
+    const kind = name => (get(name) === null ? null : {
+      chance: get(name) / 1000, gain: get(`${name}_gain`), low: get(`${name}_low`), high: get(`${name}_high`),
+    });
+    pairs.set(`${get('lap')}-${get('behind')}-${get('ahead')}`, { undercut: kind('undercut'), overcut: kind('overcut') });
+  }
+  return pairs;
+}
+
+async function loadSeason(season) {
+  const [races, gaps, pairs] = await Promise.all([
+    getJSON(`data/races-${season}.json`), getJSON(`data/gaps-${season}.json`),
+    ESTIMATES ? getJSON(`data/undercut-${season}.json`) : [],
+  ]);
+  const byRound = list => new Map(list.map(x => [x.round, x]));
+  const times = byRound(gaps), estimates = byRound(pairs);
+  return races.map(raw => {
+    const e = estimates.get(raw.round);
+    return toRace(season, raw, times.get(raw.round)?.cars, e ? toPairs(e) : new Map());
+  });
+}
 const loadCalibration = () => getJSON('data/calibration.json');
 
 // Shared helpers for the views.
@@ -56,8 +82,9 @@ const tyreIcon = row => row.tyre
   : '<i class="tyre pit" title="Au stand">–</i>';
 const tyreText = row => row.tyre ? `${row.tyre.name}, ${plural(row.age, 'tour')}` : 'au stand';
 const stopText = row => row.nextStop ? (row.nextStop - row.lap === 1 ? "s'arrête au tour suivant" : `s'arrête dans ${row.nextStop - row.lap} tours`) : "ne s'arrête plus";
-function trend(car, lap, horizon) {
-  const now = car.laps.get(lap), before = car.laps.get(lap - 3);
-  if (!now || !before || now.stops !== before.stops) return 0;
-  return Math.round((now[horizon] - before[horizon]) * 100);
+// Seconds between two cars when each finished this lap. Positive: a crossed the line after b.
+function gap(a, b, lap) {
+  const x = a.times[lap - 1], y = b.times[lap - 1];
+  return x == null || y == null ? null : (x - y) / 10;
 }
+const seconds = s => `${Math.abs(s).toFixed(1).replace('.', ',')}\u00a0s`;

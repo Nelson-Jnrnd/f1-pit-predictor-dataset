@@ -1,25 +1,31 @@
-// State, controls and routing shared by the three proposals.
+// State and controls.
 {
   const $ = id => document.getElementById(id);
-  const VIEWS = { duel, peloton, course };
+  const MAX = 6;
   const seasons = new Map();
-  let race = null, me = null, lap = 1, horizon = 8, truth = false, timer = null, saved = {};
-  try { saved = JSON.parse(localStorage.getItem('stop-ui')) || {}; } catch {}
+  let race = null, chosen = [], only = false, lap = 1, horizon = 8, truth = false, timer = null, saved = {};
+  try { saved = JSON.parse(localStorage.getItem('race-map')) || {}; } catch {}
   if (saved.horizon === 3) horizon = 3;
 
-  const viewName = () => (VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'duel');
   const act = {
-    redraw: () => draw(),
-    follow: car => { me = car; draw(); },
+    toggle: car => {
+      if (chosen.includes(car)) chosen = chosen.filter(c => c !== car);
+      else if (chosen.length < MAX) chosen = [...chosen, car];
+      if (!chosen.length) only = false;
+      draw();
+    },
     goto: l => { const n = clamp(l); if (n !== lap) { lap = n; draw(); } },
   };
   const clamp = l => Math.min(race.laps - 1, Math.max(1, l));
 
   function draw() {
     if (!race) return;
-    const name = viewName();
-    if (document.body.dataset.view !== name) { document.body.dataset.view = name; $('view').innerHTML = ''; about(name); }
-    $('car').value = me.number;
+    $('chips').innerHTML = chosen.map((c, i) => `<button type="button" data-car="${esc(c.number)}" style="--c:var(--c${i})" aria-label="Retirer ${esc(c.code)}">${esc(c.code)} <span aria-hidden="true">×</span></button>`).join('');
+    const rest = race.cars.filter(c => !chosen.includes(c)).sort((x, y) => x.code.localeCompare(y.code));
+    $('add').innerHTML = `<option value="">${chosen.length < MAX ? 'Ajouter une voiture' : `${MAX} voitures au maximum`}</option>` + rest.map(c => `<option value="${esc(c.number)}">${esc(c.code)}, ${esc(c.team)}</option>`).join('');
+    $('add').disabled = chosen.length >= MAX;
+    $('only').disabled = !chosen.length;
+    $('only').setAttribute('aria-pressed', only);
     $('lap').value = lap;
     $('lapn').textContent = `${lap} / ${race.laps}`;
     for (const h of [3, 8]) $(`h${h}`).setAttribute('aria-pressed', h === horizon);
@@ -29,23 +35,20 @@
     if (race.doubtful >= 5) notes.push(`Données douteuses : ${race.doubtful} arrêts de cette course semblent être de simples passages par les stands.`);
     $('alert').hidden = !notes.length;
     $('alert').textContent = notes.join(' ');
-    VIEWS[name].draw($('view'), { race, lap, me, horizon, truth }, act);
-    try { localStorage.setItem('stop-ui', JSON.stringify({ race: race.id, car: me.number, lap, horizon })); } catch {}
-  }
-
-  function about(name) {
-    const a = VIEWS[name].about;
-    $('about').innerHTML = `<h2>${a.title}</h2><p>${a.text}</p><dl><div><dt>Ce qu'on gagne</dt><dd>${a.gain}</dd></div><div><dt>Ce qu'on perd</dt><dd>${a.cost}</dd></div></dl>`;
-    for (const link of document.querySelectorAll('nav a')) link.toggleAttribute('aria-current', link.hash === `#${name}`);
+    const state = { race, lap, chosen, only, horizon, truth };
+    map.draw($('view'), state, act);
+    compare.draw($('panel'), state);
+    try { localStorage.setItem('race-map', JSON.stringify({ race: race.id, cars: chosen.map(c => c.number), lap, horizon })); } catch {}
   }
 
   function setRace(next, wanted = {}) {
     race = next;
     lap = clamp(wanted.lap || Math.round(race.laps * 0.3));
     $('lap').max = race.laps - 1;
-    $('car').innerHTML = [...race.cars].sort((a, b) => a.code.localeCompare(b.code)).map(c => `<option value="${esc(c.number)}">${esc(c.code)}, ${esc(c.team)}</option>`).join('');
-    const field = running(race, lap);
-    me = race.cars.find(c => c.number === (wanted.car || me?.number)) || field[Math.min(4, field.length - 1)]?.car || race.cars[0];
+    const field = running(race, lap), numbers = wanted.cars || chosen.map(c => c.number);
+    chosen = numbers.map(n => race.cars.find(c => c.number === n)).filter(Boolean).slice(0, MAX);
+    if (!chosen.length && !wanted.cars) chosen = [field[2], field[4]].filter(Boolean).map(x => x.car);
+    if (!chosen.length) only = false;
     $('race').value = race.id;
     draw();
   }
@@ -70,13 +73,16 @@
       line('Imminent', 3, l.imminent), line('Probable', 8, l.probable),
       'Une voiture sans alerte peut quand même s\'arrêter.',
       "L'outil prédit ce que les équipes vont faire, pas ce qu'elles devraient faire.",
-      "Les écarts en secondes et le temps perdu aux stands ne sont pas dans les données. Aucune des trois vues ne dit donc si un undercut passerait.",
+      ...(ESTIMATES ? [] : ["Les écarts en secondes sont mesurés à la ligne d'arrivée. Ils ne disent pas encore si un undercut passerait : ce calcul est en cours."]),
     ].map(t => `<li>${esc(t)}</li>`).join('');
   }
 
   const fail = () => { if (!race) $('view').innerHTML = '<p class="wait">Les données n\'ont pas pu être chargées. Recharge la page.</p>'; };
   $('race').onchange = e => { play(false); const [s] = e.target.value.split('-'); setRace(seasons.get(+s).find(r => r.id === e.target.value)); };
-  $('car').onchange = e => race && act.follow(race.cars.find(c => c.number === e.target.value));
+  const find = n => race.cars.find(c => c.number === n);
+  $('add').onchange = e => { if (race && e.target.value) act.toggle(find(e.target.value)); };
+  $('chips').onclick = e => { const b = e.target.closest('button'); if (b) { act.toggle(find(b.dataset.car)); ($('chips').querySelector('button') || $('add')).focus(); } };
+  $('only').onclick = () => { only = !only; draw(); };
   $('lap').oninput = e => { if (race) { play(false); act.goto(+e.target.value); } };
   $('prev').onclick = () => { if (race) { play(false); act.goto(lap - 1); } };
   $('next').onclick = () => { if (race) { play(false); act.goto(lap + 1); } };
@@ -85,10 +91,8 @@
   $('truth').onclick = e => {
     truth = !truth;
     e.currentTarget.setAttribute('aria-pressed', truth);
-    e.currentTarget.textContent = truth ? 'Cacher les vrais arrêts' : 'Voir les vrais arrêts';
     draw();
   };
-  addEventListener('hashchange', () => { draw(); scrollTo(0, 0); });
   let width = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; draw(); } });
 

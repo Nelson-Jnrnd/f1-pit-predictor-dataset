@@ -1,0 +1,30 @@
+# Race map
+
+One row per car for the whole race: tyres, stops and past chances on the left of the current lap, forecasts on the right.
+Choose up to six cars to compare their forecasts and their gaps in seconds. It replays 2024 and 2025.
+
+Nelson chose this view among three proposals. The other two are in the first commit of this branch.
+
+| File | Role |
+| --- | --- |
+| `data.js` | The only file that knows the data format |
+| `map.js` | The map |
+| `compare.js` | The panel for the chosen cars |
+| `app.js` | State and controls |
+| `gaps.py` | Writes `data/gaps-<season>.json` from the `laps.parquet` of `research/beat-baseline/` |
+
+`data/races-*.json` and `data/calibration.json` come from `research/stop-probabilities/export.py` (pull request 76).
+After retraining, replace them. The accuracy figures on the page are read from `calibration.json`.
+
+## Undercut and overcut
+
+The panel has a place for these estimates and says that they are not ready. To show them, add
+`data/undercut-<season>.json` and set `ESTIMATES` to `true` in `data.js`. The file holds one object per race:
+
+```json
+{"round": 4, "fields": ["lap", "behind", "ahead", "undercut", "overcut", "undercut_gain"], "rows": [[12, 44, 16, 420, null, -8]]}
+```
+
+Chances are in thousandths and gains in tenths of a second. `null` or a missing pair shows "pas d'estimation".
+
+Run it with `python3 -m http.server` in this directory.
