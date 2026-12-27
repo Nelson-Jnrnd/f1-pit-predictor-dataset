@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trois interfaces d'arrêt F1</title>
+<meta name="claude:search" content="Trois propositions d'interface pour un outil de stratégie F1 qui donne la chance d'arrêt au stand de chaque voiture. On passe de l'une à l'autre sur la même course et le même tour : ta voiture et ses voisines, tout le peloton rangé vers l'entrée des stands, ou la carte de toute la course. Rejoue les courses 2024 et 2025 tour par tour.">
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css"></head>
+<body>
+<header>
+  <h1>Trois interfaces, la même course</h1>
+  <nav aria-label="Propositions">
+    <a href="#duel">Ma voiture</a><a href="#peloton">Le peloton</a><a href="#course">La course</a>
+  </nav>
+  <div class="ctl">
+    <label>Course<select id="race"><option>Chargement…</option></select></label>
+    <label>Ma voiture<select id="car"></select></label>
+    <div class="seg" role="group" aria-label="Horizon">
+      <button id="h3" type="button">3 tours</button><button id="h8" type="button">8 tours</button>
+    </div>
+    <button id="truth" type="button" aria-pressed="false">Voir les vrais arrêts</button>
+  </div>
+</header>
+<p id="alert" role="status" hidden></p>
+<main id="view"><p class="wait">Chargement de la course…</p></main>
+<section id="about"></section>
+<footer>
+  <h2>Valable pour les trois</h2>
+  <ul id="limits"></ul>
+</footer>
+<div id="player">
+  <button id="play" type="button" aria-label="Lancer la lecture">▶</button>
+  <button id="prev" type="button" aria-label="Tour précédent">−</button>
+  <input id="lap" type="range" min="1" value="1" aria-label="Tour">
+  <button id="next" type="button" aria-label="Tour suivant">+</button>
+  <output id="lapn" for="lap"></output>
+</div>
+<script src="data.js"></script>
+<script src="view-duel.js"></script>
+<script src="view-peloton.js"></script>
+<script src="view-course.js"></script>
+<script src="app.js"></script>
+</body></html>
