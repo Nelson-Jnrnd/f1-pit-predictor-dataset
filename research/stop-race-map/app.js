@@ -2,9 +2,10 @@
 {
   const $ = id => document.getElementById(id);
   const MAX = 6;
+  const START = '2025-4'; // first race shown: it has every estimate, undercut included
   const seasons = new Map();
   let race = null, chosen = [], only = false, lap = 1, horizon = 8, truth = false, timer = null, saved = {};
-  try { saved = JSON.parse(localStorage.getItem('race-map')) || {}; } catch {}
+  try { saved = JSON.parse(localStorage.getItem('race-map-2')) || {}; } catch {}
   if (saved.horizon === 3) horizon = 3;
 
   const act = {
@@ -38,15 +39,16 @@
     const state = { race, lap, chosen, only, horizon, truth };
     map.draw($('view'), state, act);
     compare.draw($('panel'), state);
-    try { localStorage.setItem('race-map', JSON.stringify({ race: race.id, cars: chosen.map(c => c.number), lap, horizon })); } catch {}
+    try { localStorage.setItem('race-map-2', JSON.stringify({ race: race.id, cars: chosen.map(c => c.code), lap, horizon })); } catch {}
   }
 
   function setRace(next, wanted = {}) {
     race = next;
     lap = clamp(wanted.lap || Math.round(race.laps * 0.3));
     $('lap').max = race.laps - 1;
-    const field = running(race, lap), numbers = wanted.cars || chosen.map(c => c.number);
-    chosen = numbers.map(n => race.cars.find(c => c.number === n)).filter(Boolean).slice(0, MAX);
+    const field = running(race, lap), codes = wanted.cars || chosen.map(c => c.code);
+    // Follow the driver, because a car number can change hands between seasons.
+    chosen = codes.map(code => race.cars.find(c => c.code === code)).filter(Boolean).slice(0, MAX);
     if (!chosen.length && !wanted.cars) chosen = [field[1], field[2]].filter(Boolean).map(x => x.car);
     if (!chosen.length) only = false;
     $('race').value = race.id;
@@ -69,8 +71,13 @@
     // Every figure comes from calibration.json, so a retrained model updates the text.
     const period = Object.keys(c.levels).sort().pop(), l = c.levels[period], p = v => `${Math.round(v * 100)}\u00a0%`;
     const line = (name, laps, v) => `« ${name} » (${LEVELS[laps].at * 100} % ou plus à ${laps} tours) était juste ${p(v.right)} du temps en ${period}, contre ${p(v.chance_level)} au hasard, et repérait ${p(v.stops_flagged)} des arrêts.`;
+    // The middle of the scale is where the stated chances have been furthest from what happened.
+    const seen = Object.keys(c.levels).filter(k => /^\d+$/.test(k)).sort().map(k => [k, c.within_8[k]?.find(b => b.band === '40-50%')]).filter(x => x[1]);
+    const middle = seen.length ? [`Pour 40 à 50\u00a0% annoncés à 8 tours, l'arrêt a eu lieu dans ${seen.map(([k, b]) => `${p(b.seen)} des cas en ${k}`).join(' et ')}.${seen.every(([, b]) => b.seen < 0.4) ? ' Les chances sont donc trop hautes au milieu de l\'échelle.' : ''}`] : [];
     $('limits').innerHTML = [
       line('Imminent', 3, l.imminent), line('Probable', 8, l.probable),
+      ...middle,
+      ...(period === '2026' ? ["2026 était le test final, joué une seule fois avec le modèle figé. Les courses sont rejouées après coup, pas suivies en direct."] : []),
       'Une voiture sans alerte peut quand même s\'arrêter.',
       "L'outil prédit ce que les équipes vont faire, pas ce qu'elles devraient faire.",
       "Lis les chances d'undercut et d'overcut comme des chances, pas comme un oui ou un non. Elles viennent de vraies tentatives, donc de moments où une équipe a jugé que ça valait le coup.",
@@ -99,12 +106,12 @@
 
   // Show the first season as soon as it is there, then add the others to the list.
   (async () => {
-    const first = SEASONS.find(s => String(saved.race).startsWith(`${s}-`)) || SEASONS[0];
+    const first = SEASONS.find(s => (saved.race || START).startsWith(`${s}-`)) || SEASONS[0];
     seasons.set(first, await loadSeason(first));
     const races = seasons.get(first), old = races.find(r => r.id === saved.race);
     listRaces();
     if (old) setRace(old, saved);
-    else setRace(races.find(r => r.id === '2025-4') || races[0], { lap: 12 });
+    else setRace(races.find(r => r.id === START) || races[0], { lap: 12 });
     for (const s of SEASONS) if (!seasons.has(s)) { seasons.set(s, await loadSeason(s)); listRaces(); }
   })().catch(fail);
   loadReliability().then(r => {

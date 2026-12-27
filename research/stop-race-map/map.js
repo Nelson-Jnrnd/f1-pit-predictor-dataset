@@ -14,7 +14,7 @@ const map = {
       return end < l ? '' : `<rect class="next" x="${x(l)}" y="${y + 4}" width="${(end - l + 1) * unit}" height="${RH - 8}" style="fill-opacity:${(p * 0.95).toFixed(2)}"/>`;
     };
     let h = '';
-    for (let l = 10; l < race.laps; l += 10) if (Math.abs(l - lap) * unit > 34) h += `<text x="${x(l + 0.5)}" y="15" text-anchor="middle">${l}</text>`;
+    for (let l = 10; l < race.laps; l += 10) if (Math.abs(l - lap) * unit > 44) h += `<text x="${x(l + 0.5)}" y="15" text-anchor="middle">${l}</text>`;
     order.forEach((car, i) => {
       const y = T + i * RH, now = car.laps.get(lap);
       if (chosen.includes(car)) h += `<rect class="own" x="0" y="${y}" width="${W}" height="${RH - 1}"/><rect class="mark" x="0" y="${y}" width="4" height="${RH - 1}" fill="var(--c${chosen.indexOf(car)})"/>`;

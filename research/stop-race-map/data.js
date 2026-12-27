@@ -1,6 +1,7 @@
 // The only file that knows where the forecasts come from and how they are stored.
 // The views receive plain objects, so new forecasts only mean new files in data/.
-const SEASONS = [2025, 2024];
+const SEASONS = [2026, 2025, 2024];
+const UNDERCUT_SEASONS = [2025, 2024]; // seasons that have a data/undercut-<season>.json
 const LEVELS = { 3: { at: 0.4, name: 'imminent' }, 8: { at: 0.5, name: 'probable' } };
 const TYRES = {
   0: { letter: 'S', name: 'tendres', color: '#e0322b' },
@@ -14,6 +15,7 @@ const COUNTRIES = {
   'Emilia Romagna': 'Émilie-Romagne', Spanish: 'Espagne', Canadian: 'Canada', Austrian: 'Autriche',
   British: 'Grande-Bretagne', Belgian: 'Belgique', Hungarian: 'Hongrie', Dutch: 'Pays-Bas', Italian: 'Italie',
   Azerbaijan: 'Azerbaïdjan', Singapore: 'Singapour', 'United States': 'États-Unis', 'Mexico City': 'Mexico',
+  Barcelona: 'Barcelone', Brazilian: 'Brésil', 'São Paulo': 'Brésil', 'Bahrain in Malaysia': 'Bahreïn, en Malaisie',
 };
 
 async function getJSON(url) {
@@ -56,7 +58,7 @@ function toPairs(raw) {
 
 async function loadSeason(season) {
   const [races, gaps, pairs] = await Promise.all([
-    getJSON(`data/races-${season}.json`), getJSON(`data/gaps-${season}.json`), getJSON(`data/undercut-${season}.json`),
+    getJSON(`data/races-${season}.json`), getJSON(`data/gaps-${season}.json`), UNDERCUT_SEASONS.includes(season) ? getJSON(`data/undercut-${season}.json`) : [],
   ]);
   const byRound = list => new Map(list.map(x => [x.round, x]));
   const times = byRound(gaps), estimates = byRound(pairs);

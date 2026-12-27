@@ -41,7 +41,7 @@ const compare = {
     const signed = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${seconds(v / 10)}`;
     const value = kind => {
       const e = found?.[kind];
-      if (!e) return `<span class="none">${g !== null && Math.abs(g) >= 8 ? "pas d'estimation à 8 s ou plus" : "pas d'estimation à ce tour"}</span>`;
+      if (!e) return `<span class="none">${!UNDERCUT_SEASONS.includes(race.season) ? `pas encore calculé pour ${race.season}` : g !== null && Math.abs(g) >= 8 ? "pas d'estimation à 8 s ou plus" : "pas d'estimation à ce tour"}</span>`;
       const gain = kind !== 'undercut' || e.gain === null ? '' : `<small>gain attendu ${signed(e.gain)}${e.low === null || e.high === null ? '' : `, 8 fois sur 10 entre ${signed(e.low)} et ${signed(e.high)}`}</small>`;
       return `<b>${pct(e.chance)}</b>${gain}${kind === 'overcut' ? "<small>d'après l'écart seul</small>" : ''}`;
     };
