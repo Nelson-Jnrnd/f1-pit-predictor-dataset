@@ -1,6 +1,6 @@
 """Download the 2023-2025 race sessions from OpenF1 into a raw cache.
 
-2026 is refused on purpose: the project keeps it as its untouched final test.
+2026 is not in YEARS on purpose: it is the final test, read only by ../season-2026/replay.py.
 """
 import json, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
@@ -27,7 +27,7 @@ def get(endpoint, params):
     raise RuntimeError(f"giving up on {url}")
 
 
-def pit_visits():
+def pit_visits(years=YEARS):
     """Independent pit-lane visits from Jolpica, with car numbers, to date the OpenF1 tyre changes."""
     def pages(path):
         offset = 0
@@ -48,7 +48,7 @@ def pit_visits():
             if offset >= int(d["total"]):
                 return
     rows = []
-    for year in YEARS:
+    for year in years:
         number, rounds = {}, set()
         for race in pages(f"{year}/results"):
             rounds.add(int(race["round"]))
@@ -61,13 +61,13 @@ def pit_visits():
     return rows
 
 
-def main(out):
+def main(out, years=YEARS):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
-    sessions = [s for y in YEARS for s in get("sessions", {"year": y, "session_name": "Race"})]
-    assert all(s["year"] < 2026 for s in sessions)
+    sessions = [s for y in years for s in get("sessions", {"year": y, "session_name": "Race"})]
+    assert {s["year"] for s in sessions} <= set(years)
     (out / "sessions.json").write_text(json.dumps(sessions))
     if not (out / "visits.json").exists():
-        (out / "visits.json").write_text(json.dumps(pit_visits()))
+        (out / "visits.json").write_text(json.dumps(pit_visits(years)))
     keys = [s["session_key"] for s in sessions if not s.get("is_cancelled")]
     for endpoint, size in ENDPOINTS.items():
         path = out / f"{endpoint}.json"
