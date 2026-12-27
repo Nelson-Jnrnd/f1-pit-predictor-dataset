@@ -1,5 +1,7 @@
 // The panel for the chosen cars: forecasts, gaps in seconds, undercut and overcut.
 const compare = {
+  reliability: null,
+
   draw(root, { race, lap, chosen, horizon, truth }) {
     const present = chosen.filter(c => c.laps.has(lap)).sort((a, b) => a.laps.get(lap).position - b.laps.get(lap).position);
     const colour = car => `var(--c${chosen.indexOf(car)})`;
@@ -15,14 +17,20 @@ const compare = {
         <td class="${flagged(r, 3) ? 'hot' : ''}">${pct(r[3])}</td><td class="${flagged(r, 8) ? 'hot' : ''}">${pct(r[8])}</td><td>${pct(r.none)}</td></tr>
         ${truth ? `<tr class="truth"><td colspan="5">En réalité, ${esc(car.code)} ${stopText(r)}.</td></tr>` : ''}`;
     };
-    const pairs = present.slice(1).map((behind, i) => this.pair(race, lap, behind, present[i]));
+    // One car: compare it with the cars just ahead and just behind on track.
+    let line = present;
+    if (present.length === 1) {
+      const field = running(race, lap).map(x => x.car), i = field.indexOf(present[0]);
+      line = field.slice(Math.max(0, i - 1), i + 2);
+    }
+    const pairs = line.slice(1).map((behind, i) => this.pair(race, lap, behind, line[i]));
     root.innerHTML = `<h2>${present.length === 1 ? esc(present[0].code) : present.length ? 'Voitures choisies' : 'Aucune prévision à ce tour'}</h2>
       ${absent.length ? `<p class="note">Pas de prévision au tour ${lap} pour ${esc(absent.join(', '))}.</p>` : ''}
       ${present.length ? `<table><thead><tr><th>Voiture</th><th>Pneus</th><th>3 tours</th><th>8 tours</th><th>Plus d'arrêt</th></tr></thead><tbody>${present.map(row).join('')}</tbody></table>` : ''}
-      ${present.length > 1 ? `<h3>Écart avec ${esc(present[0].code)}</h3><svg id="gaps" role="img" aria-label="Écart en secondes avec ${esc(present[0].code)}, sur les 20 derniers tours"></svg>
-        <h3>Undercut et overcut</h3>${pairs.join('')}
-        <p class="note">Undercut : la voiture de derrière s'arrête en premier. Overcut : elle s'arrête après celle de devant.</p>`
-        : present.length ? '<p class="note">Ajoute une deuxième voiture pour voir leur écart et la place des undercuts.</p>' : ''}`;
+      ${present.length > 1 ? `<h3>Écart avec ${esc(present[0].code)}</h3><svg id="gaps" role="img" aria-label="Écart en secondes avec ${esc(present[0].code)}, sur les 20 derniers tours"></svg>` : ''}
+      ${pairs.length ? `<h3>Undercut et overcut</h3>
+        <p class="note">Chance que la voiture de derrière soit devant après les deux arrêts, si la première s'arrête au prochain tour et que l'autre répond dans les 5 tours. Undercut : celle de derrière s'arrête en premier. Overcut : celle de devant s'arrête en premier.</p>
+        ${pairs.join('')}${truth && race.pitLoss !== null ? `<p>Temps perdu par arrêt : ${seconds(race.pitLoss / 10)}, mesuré sur toute la course, donc connu seulement après coup.</p>` : ''}${this.trust()}` : ''}`;
     if (present.length > 1) this.chart(root.querySelector('#gaps'), present, lap, colour);
   },
 
@@ -30,14 +38,22 @@ const compare = {
     const g = gap(behind, ahead, lap), a = behind.laps.get(lap), b = ahead.laps.get(lap), age = a.age - b.age;
     const tyres = !a.tyre || !b.tyre ? 'une des deux est au stand' : age === 0 ? 'pneus du même âge' : `pneus ${plural(Math.abs(age), 'tour')} plus ${age > 0 ? 'vieux' : 'récents'}`;
     const found = race.pairs.get(`${lap}-${behind.number}-${ahead.number}`);
+    const signed = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${seconds(v / 10)}`;
     const value = kind => {
       const e = found?.[kind];
-      if (!e) return `<span class="none">${ESTIMATES ? "pas d'estimation" : 'calcul en cours'}</span>`;
-      const s = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${seconds(v / 10)}`;
-      return `<b>${pct(e.chance)}</b>${e.gain === null ? '' : `<small>gain ${s(e.gain)}${e.low === null || e.high === null ? '' : `, de ${s(e.low)} à ${s(e.high)}`}</small>`}`;
+      if (!e) return `<span class="none">${g !== null && Math.abs(g) >= 8 ? "pas d'estimation à 8 s ou plus" : "pas d'estimation à ce tour"}</span>`;
+      const gain = kind !== 'undercut' || e.gain === null ? '' : `<small>gain attendu ${signed(e.gain)}${e.low === null || e.high === null ? '' : `, 8 fois sur 10 entre ${signed(e.low)} et ${signed(e.high)}`}</small>`;
+      return `<b>${pct(e.chance)}</b>${gain}${kind === 'overcut' ? "<small>d'après l'écart seul</small>" : ''}`;
     };
     return `<div class="pair"><p><b>${esc(behind.code)} derrière ${esc(ahead.code)}</b> ${g === null ? 'écart inconnu' : `à ${seconds(g)}`}, ${tyres}</p>
-      <dl><div><dt>Undercut</dt><dd>${value('undercut')}</dd></div><div><dt>Overcut</dt><dd>${value('overcut')}</dd></div></dl></div>`;
+      <dl><div><dt>Undercut</dt><dd>${value('undercut')}</dd></div><div class="minor"><dt>Overcut</dt><dd>${value('overcut')}</dd></div></dl></div>`;
+  },
+
+  // Always show the score next to the score of saying "no" every time, which is already high.
+  trust() {
+    if (!this.reliability) return '';
+    const { period, undercut: u, overcut: o } = this.reliability, p = v => `${Math.round(v * 100)}\u00a0%`;
+    return `<p class="trust"><b>Fiabilité en ${period}.</b> Undercut : juste ${p(u.right)} du temps, contre ${p(u.right_always_no)} en répondant toujours « non ».${u.yes_said ? ` Quand il annonce plus de 50\u00a0%, l'undercut passe ${p(u.yes_right)} du temps (${u.yes_said} cas).` : ''} Overcut : juste ${p(o.right)} du temps, contre ${p(o.right_always_no)} en répondant toujours « non ». Seuls ${p(o.succeeded)} des overcuts sont passés.</p>`;
   },
 
   chart(svg, cars, lap, colour) {

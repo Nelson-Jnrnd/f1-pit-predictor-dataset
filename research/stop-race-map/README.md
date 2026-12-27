@@ -18,12 +18,15 @@ After retraining, replace them. The accuracy figures on the page are read from `
 
 ## Undercut and overcut
 
-The panel has a place for these estimates and says that they are not ready. To show them, add
-`data/undercut-<season>.json` and set `ESTIMATES` to `true` in `data.js`. The file holds one object per race:
+The estimates come from `research/undercut-overcut/export.py` (pull request 77). Copy its files to `data/`.
+`undercut-<season>.json` holds one object per race:
 
 ```json
-{"round": 4, "fields": ["lap", "behind", "ahead", "undercut", "overcut", "undercut_gain"], "rows": [[12, 44, 16, 420, null, -8]]}
+{"round": 4, "pit_loss": 219, "fields": ["lap", "behind", "ahead", "undercut", "overcut", "undercut_gain"], "rows": [[12, 16, 63, 306, 78, 20]]}
 ```
+
+`undercut-fiabilite.json` holds the scores. The page always shows them next to the score of answering "no" every time.
+The pit loss uses the whole race, so the page shows it only with the real stops.
 
 Chances are in thousandths and gains in tenths of a second. `null` or a missing pair shows "pas d'estimation".
 

@@ -1,8 +1,6 @@
 // The only file that knows where the forecasts come from and how they are stored.
 // The views receive plain objects, so new forecasts only mean new files in data/.
 const SEASONS = [2025, 2024];
-// Set to true once data/undercut-<season>.json exists. Until then the page says that no estimate is available.
-const ESTIMATES = false;
 const LEVELS = { 3: { at: 0.4, name: 'imminent' }, 8: { at: 0.5, name: 'probable' } };
 const TYRES = {
   0: { letter: 'S', name: 'tendres', color: '#e0322b' },
@@ -58,17 +56,17 @@ function toPairs(raw) {
 
 async function loadSeason(season) {
   const [races, gaps, pairs] = await Promise.all([
-    getJSON(`data/races-${season}.json`), getJSON(`data/gaps-${season}.json`),
-    ESTIMATES ? getJSON(`data/undercut-${season}.json`) : [],
+    getJSON(`data/races-${season}.json`), getJSON(`data/gaps-${season}.json`), getJSON(`data/undercut-${season}.json`),
   ]);
   const byRound = list => new Map(list.map(x => [x.round, x]));
   const times = byRound(gaps), estimates = byRound(pairs);
   return races.map(raw => {
     const e = estimates.get(raw.round);
-    return toRace(season, raw, times.get(raw.round)?.cars, e ? toPairs(e) : new Map());
+    return { ...toRace(season, raw, times.get(raw.round)?.cars, e ? toPairs(e) : new Map()), pitLoss: e?.pit_loss ?? null };
   });
 }
 const loadCalibration = () => getJSON('data/calibration.json');
+const loadReliability = () => getJSON('data/undercut-fiabilite.json');
 
 // Shared helpers for the views.
 const esc = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);

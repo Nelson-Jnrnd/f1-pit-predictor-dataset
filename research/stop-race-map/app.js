@@ -47,7 +47,7 @@
     $('lap').max = race.laps - 1;
     const field = running(race, lap), numbers = wanted.cars || chosen.map(c => c.number);
     chosen = numbers.map(n => race.cars.find(c => c.number === n)).filter(Boolean).slice(0, MAX);
-    if (!chosen.length && !wanted.cars) chosen = [field[2], field[4]].filter(Boolean).map(x => x.car);
+    if (!chosen.length && !wanted.cars) chosen = [field[1], field[2]].filter(Boolean).map(x => x.car);
     if (!chosen.length) only = false;
     $('race').value = race.id;
     draw();
@@ -73,7 +73,8 @@
       line('Imminent', 3, l.imminent), line('Probable', 8, l.probable),
       'Une voiture sans alerte peut quand même s\'arrêter.',
       "L'outil prédit ce que les équipes vont faire, pas ce qu'elles devraient faire.",
-      ...(ESTIMATES ? [] : ["Les écarts en secondes sont mesurés à la ligne d'arrivée. Ils ne disent pas encore si un undercut passerait : ce calcul est en cours."]),
+      "Lis les chances d'undercut et d'overcut comme des chances, pas comme un oui ou un non. Elles viennent de vraies tentatives, donc de moments où une équipe a jugé que ça valait le coup.",
+      "Pas d'estimation à 8 secondes d'écart ou plus, sur pneus pluie, sous safety car ou drapeau rouge, sur des pneus de moins de 5 tours, ni dans les 15 derniers tours.",
     ].map(t => `<li>${esc(t)}</li>`).join('');
   }
 
@@ -106,5 +107,12 @@
     else setRace(races.find(r => r.id === '2025-4') || races[0], { lap: 12 });
     for (const s of SEASONS) if (!seasons.has(s)) { seasons.set(s, await loadSeason(s)); listRaces(); }
   })().catch(fail);
+  loadReliability().then(r => {
+    const period = Object.keys(r.seasons).sort().pop(), { undercut, overcut } = r.seasons[period];
+    compare.reliability = { period, undercut: undercut.green, overcut: overcut.green };
+    const table = (name, rows) => rows.map(b => { const [lo, hi] = b.range.match(/[\d.]+/g).map(v => Math.round(v * 100)); return `<tr><td>${name}</td><td>${lo} à ${hi} %</td><td>${pct(b.seen)}</td><td>${Number(b.n)}</td></tr>`; }).join('');
+    $('seen').innerHTML = `<summary>Undercut et overcut : annoncé et observé en ${esc(period)}</summary><table><thead><tr><th>Type</th><th>Annoncé</th><th>Observé</th><th>Cas</th></tr></thead><tbody>${table('Undercut', undercut.green.table)}${table('Overcut', overcut.green.table)}</tbody></table>`;
+    draw();
+  }).catch(() => { $('seen').innerHTML = "<summary>La fiabilité des undercuts n'a pas pu être chargée.</summary>"; });
   loadCalibration().then(limits).catch(() => { $('limits').innerHTML = "<li>Les chiffres de fiabilité n'ont pas pu être chargés.</li>"; });
 }
