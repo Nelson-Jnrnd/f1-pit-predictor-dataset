@@ -22,7 +22,8 @@ class Live:
         self.connected, self.received = False, None
         self.chances, self.past, self.version, self.done_laps = {}, {}, 0, 0
         self.pictures = deque()  # (monotonic time, picture), oldest first
-        self.saved, self.saved_at = {}, None  # last picture written to the replay of this race
+        self.saved, self.saved_at, self.save_until = {}, None, None  # last picture written to the replay of this race
+        self.tasks = []
         self.calendar = Calendar(self.folder)
         self.cpu, self.lapped = ThreadPoolExecutor(1), asyncio.Event()
 
@@ -33,7 +34,11 @@ class Live:
             self.open(data["Key"], keep=self.key is None)
         self.received = time.monotonic()
         if topic != "Heartbeat" and self.journal:
-            self.journal.write(json.dumps([t, topic, data, snapshot], separators=(",", ":")) + "\n")
+            try:
+                self.journal.write(json.dumps([t, topic, data, snapshot], separators=(",", ":")) + "\n")
+            except OSError as e:  # a full disk must not stop the race
+                log.error("recording stopped: %s", e)
+                self.journal = None
         self.take(topic, data, t, snapshot)
 
     def take(self, topic, data, t, snapshot):
@@ -52,7 +57,7 @@ class Live:
         if self.journal:
             self.journal.close()
         self.race, self.key, self.chances, self.past, self.done_laps = Race(), key, {}, {}, 0
-        self.saved, self.saved_at = {}, None
+        self.saved, self.saved_at, self.save_until = {}, None, None
         if not self.folder:
             return
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -118,22 +123,28 @@ class Live:
         now = self.race.now
         if not self.folder or picture["session"] != "Race" or not picture["started"]:
             return
-        if picture["finished"] and (not self.saved or self.saved["finished"]):
-            return
-        if self.saved_at and now - self.saved_at < 4 and not picture["finished"]:
+        if picture["finished"] and not self.saved:
+            return  # started after the end: nothing was seen of this race
+        # Behind the winner, places still change until everyone is home.
+        self.save_until = (self.save_until or now + 600) if picture["finished"] else None
+        last = self.race.closed or self.save_until and now > self.save_until
+        if self.saved.get("last") or self.saved_at and now - self.saved_at < 4 and not last:
             return
         keep = {k: v for k, v in picture.items() if k not in ("silence", "connected", "replay")}
         folder = self.folder / "replays"
         folder.mkdir(parents=True, exist_ok=True)
+        # The first picture after a restart is marked, since it says nothing of what has disappeared.
+        change = view.changes(self.saved, keep) if self.saved else keep | dict(full=True, cars={c["num"]: c for c in keep["cars"]})
         with open(folder / f"{int(self.key)}.jsonl", "a") as f:
-            f.write(json.dumps([round(now), view.changes(self.saved, keep)], separators=(",", ":"), ensure_ascii=False) + "\n")
-        self.saved, self.saved_at = keep, now
+            f.write(json.dumps([round(now), change], separators=(",", ":"), ensure_ascii=False) + "\n")
+        self.saved, self.saved_at = keep | dict(last=bool(last)), now
 
     async def stream(self, request):
         """Server-sent events, at most one a second: the whole picture first, then only what changed.
 
         `?delay=30` sends the race as it was 30 seconds ago, for a TV that runs late: nothing newer
         reaches the phone. The browser reconnects by itself, and then gets the whole picture again.
+        A server younger than the delay says how many seconds are left (`soon`).
         """
         try:
             delay = min(max(float(request.query.get("delay", 0)), 0.), 120.)
@@ -141,14 +152,18 @@ class Live:
             raise web.HTTPBadRequest(text="delay is a number of seconds")
         r = web.StreamResponse(headers={"Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
         await r.prepare(request)
-        sent, old = None, {}
+        sent, old, told = None, {}, None
         with contextlib.suppress(ConnectionError, asyncio.CancelledError):
             while True:
                 at = time.monotonic() - delay
-                # A server younger than the delay holds its first picture until the time has come.
-                last = next((p for p in reversed(self.pictures) if p[0] <= at), self.pictures[0] if self.pictures else None)
+                last = next((p for p in reversed(self.pictures) if p[0] <= at), None)
+                if last is None and self.pictures and (left := round(self.pictures[0][0] - at)) != told:
+                    told = left
+                    await r.write(f"event: soon\ndata: {left}\n\n".encode())
                 if last and last is not sent:
                     sent, new = last, last[1]
+                    if old and old.get("key") != new.get("key"):
+                        old = {}  # another session: other cars
                     # `silence` always goes out: it tells the page how fresh the data is.
                     diff = view.changes(old, new) | dict(silence=new["silence"])
                     await r.write(f"event: {'changes' if old else 'picture'}\ndata: {json.dumps(diff, separators=(',', ':'))}\n\n".encode())
@@ -157,10 +172,23 @@ class Live:
         return r
 
     async def sync(self, request):
-        """Seconds since the leader last crossed the line. Asked when it happens on TV, this is the TV's delay."""
-        line = None if self.race.finished else self.race.lap_start()
-        ago = None if line is None else self.race.now - line + time.monotonic() - self.received
-        return web.json_response(dict(ago=ago and round(max(ago, 0.), 1)))
+        """Seconds since the leader last crossed the line. Asked when it happens on TV, this is the TV's delay.
+
+        Almost a whole lap means that the TV shows a crossing we have not received yet: it is not late.
+        """
+        line, before = (None, None) if self.race.finished else (self.race.lap_start(), self.race.lap_start(1))
+        if line is None:
+            return web.json_response(dict(ago=None))
+        ago = max(self.race.now - line + time.monotonic() - self.received, 0.)
+        if before and ago > line - before - 8:
+            ago = 0.
+        return web.json_response(dict(ago=round(ago, 1)))
+
+    async def health(self, request):
+        """The host starts the server again when this fails."""
+        if any(t.done() for t in self.tasks):
+            raise web.HTTPInternalServerError(text="a task has stopped")
+        return web.Response(text="ok")
 
     def replays(self):
         """{id: (file, name, date)}: the races we recorded, then the one that comes with the tool."""
@@ -213,10 +241,10 @@ class Live:
         app.on_response_prepare.append(fresh)
         app.add_routes([web.get("/live", self.stream), web.get("/v1/{name}", self.table), web.get("/sync", self.sync),
                         web.get("/home", self.home), web.get("/replays/{id}", self.one_replay), web.post("/login", door.login(self.password)),
-                        web.get("/health", lambda r: web.Response(text="ok")), web.get("/", lambda r: web.FileResponse(WEB / "index.html")), web.static("/", WEB)])
+                        web.get("/health", self.health), web.get("/", lambda r: web.FileResponse(WEB / "index.html")), web.static("/", WEB)])
 
         async def background(app):
-            tasks = [asyncio.create_task(x) for x in (feed.follow(self.url, self.emit, self.status), self.draw(), self.calendar.follow())]
+            tasks = self.tasks = [asyncio.create_task(x) for x in (feed.follow(self.url, self.emit, self.status), self.draw(), self.calendar.follow())]
             if self.forecaster:
                 tasks.append(asyncio.create_task(self.forecast()))
             yield

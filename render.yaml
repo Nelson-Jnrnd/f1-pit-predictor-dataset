@@ -10,6 +10,8 @@ services:
     dockerContext: .
     healthCheckPath: /health
     autoDeploy: false
+    # To keep the recorded races on a paid plan:
+    # disk: {name: data, mountPath: /data, sizeGB: 1}
     envVars:
       - key: LIVETIMING_PASSWORD
         sync: false

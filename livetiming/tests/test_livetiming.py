@@ -110,6 +110,14 @@ class RealRaces(unittest.TestCase):
         off = [abs(late.cars[n].laps[k]["t1"] - x["t1"]) for n, c in full.cars.items() for k, x in c.laps.items()]
         self.assertLess(sorted(off)[len(off) // 2], 8.)
 
+    def test_qualifying_goes_on_after_its_first_part(self):
+        for name, after_q1 in (("Qualifying", False), ("Race", True)):
+            race = Race()
+            race.apply("SessionInfo", dict(Name=name), 0)
+            for t, (status, over) in enumerate((("Started", False), ("Finished", after_q1), ("Started", False), ("Finalised", True))):
+                race.apply("SessionStatus", dict(Status=status), t)
+                self.assertEqual(race.finished, over, (name, status))
+
     def test_nothing_changes_the_past(self):
         """A picture depends only on messages already received: the same messages give the same picture."""
         t = lap_starts(AUSTRIA)[30]
@@ -232,8 +240,8 @@ class Phone(unittest.IsolatedAsyncioTestCase):
 
     async def picture(self, client, delay):
         async with client.get("/live", params=dict(delay=delay)) as r:
-            await r.content.readline()
-            return json.loads((await r.content.readline())[6:])
+            event = (await r.content.readline()).decode().split()[1]
+            return event, json.loads((await r.content.readline())[6:])
 
     async def test_a_late_tv_is_never_spoiled(self):
         live = Live("")
@@ -241,7 +249,10 @@ class Phone(unittest.IsolatedAsyncioTestCase):
         now = time.monotonic()
         live.pictures.clear()
         live.pictures.extend((now - ago, dict(lap=lap, silence=0, cars=[])) for ago, lap in ((90, 10), (50, 11), (5, 12)))
-        self.assertEqual([(await self.picture(client, d))["lap"] for d in (0, 30, 60, 120)], [12, 11, 10, 10])
+        self.assertEqual([(await self.picture(client, d))[1]["lap"] for d in (0, 30, 60)], [12, 11, 10])
+        event, left = await self.picture(client, 120)  # nothing is that old yet
+        self.assertEqual(event, "soon")
+        self.assertAlmostEqual(left, 30, delta=2)
         self.assertEqual((await client.get("/live?delay=x")).status, 400)
 
     async def test_measure_the_delay_of_the_tv(self):
@@ -256,6 +267,50 @@ class Phone(unittest.IsolatedAsyncioTestCase):
                 live.emit(topic, snap[topic], start + 25, True)
         self.assertAlmostEqual((await (await client.get("/sync")).json())["ago"], 25, delta=1.5)
 
+    async def test_a_tv_that_is_not_late(self):
+        """The crossing is seen on TV just before its message arrives: this is no delay of a whole lap."""
+        start = lap_starts(SPAIN)
+        live = Live("")
+        client = await self.client(live)
+        live.race, live.received = play(SPAIN, start[41] - 2), time.monotonic()
+        self.assertEqual((await (await client.get("/sync")).json())["ago"], 0)
+
+    async def test_the_reader_survives_any_answer(self):
+        calls = []
+
+        async def odd(request):
+            calls.append(1)
+            return web.json_response(dict(error="try later"))
+        app = web.Application()
+        app.add_routes([web.post("/negotiate", odd)])
+        server = TestServer(app)
+        await server.start_server()
+        self.addAsyncCleanup(server.close)
+        live = Live(str(server.make_url("")).rstrip("/"))
+        client = await self.client(live)
+        await asyncio.sleep(2.5)
+        self.assertGreaterEqual(len(calls), 2)
+        self.assertEqual((await client.get("/health")).status, 200)
+        live.tasks[0].cancel()
+        await asyncio.sleep(.1)
+        self.assertEqual((await client.get("/health")).status, 500)
+
+    async def test_another_session_starts_from_nothing(self):
+        live = Live("")
+        client = await self.client(live)
+        live.pictures.clear()
+        put = lambda key, *cars: live.pictures.append((time.monotonic(), dict(key=key, silence=0, cars=[dict(num=n) for n in cars])))
+        put(1, 4, 81)
+        async with client.get("/live") as r:
+            events = []
+            for key, cars in ((2, [4]), (None, [])):
+                event = (await r.content.readline()).decode().split()[1]
+                events.append((event, sorted(json.loads((await r.content.readline())[6:])["cars"])))
+                await r.content.readline()
+                if key:
+                    put(key, *cars)
+        self.assertEqual(events, [("picture", ["4", "81"]), ("picture", ["4"])])
+
     async def test_a_race_can_be_replayed_afterwards(self):
         with tempfile.TemporaryDirectory() as folder:
             live = Live("", folder)
@@ -266,7 +321,6 @@ class Phone(unittest.IsolatedAsyncioTestCase):
                 if last is None or t - last > 30:
                     last = t
                     live.save(json.loads(json.dumps(live.view())))
-            live.save(json.loads(json.dumps(live.view())))
             client = await self.client(live)
             home = await (await client.get("/home")).json()
             mine = next(r for r in home["replays"] if r["id"] == "11")
@@ -278,6 +332,9 @@ class Phone(unittest.IsolatedAsyncioTestCase):
                     cars[k] = cars.get(k, {}) | v
                 shown |= change | dict(cars=cars)
             self.assertTrue(shown["finished"])
+            # The order of the whole field, not the one when the winner crossed the line.
+            final = {str(c["num"]): (c["pos"], c["lap"]) for c in live.view()["cars"]}
+            self.assertEqual({n: (c["pos"], c["lap"]) for n, c in shown["cars"].items()}, final)
             self.assertEqual(shown["cars"]["63"]["pos"], 1)
             self.assertEqual([s[:2] for s in shown["cars"]["63"]["sets"]], [["MEDIUM", 1], ["MEDIUM", 23], ["HARD", 47]])
             for other in home["replays"]:

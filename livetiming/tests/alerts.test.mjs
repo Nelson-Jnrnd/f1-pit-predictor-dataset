@@ -29,6 +29,11 @@ test('track status, without the yellow flags', () => {
   const as = track => race([], { track });
   assert.deepEqual([texts(as('green'), as('yellow')), texts(as('yellow'), as('sc')), texts(as('sc'), as('green'))], [[], ['Safety car'], ['Piste libre']]);
 });
+test('no chances while the race is neutral, no pit alerts outside a race', () => {
+  const sc = four({ p3: .9 }); Object.assign(sc, { track: 'sc', forecast: true });
+  assert.deepEqual(texts(four(), sc), ['Safety car']);
+  assert.deepEqual(texts(four(), { ...four({ pit: true }), session: 'Qualifying' }), []);
+});
 test('coming back', () => {
   const now = four({ stops: 1, pos: 2, sets: [['MEDIUM', 1], ['HARD', 12]] }, { pos: 1 }, {}, { stops: 1 });
   now.neutral = [['vsc', 12, 13]];

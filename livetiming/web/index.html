@@ -24,13 +24,13 @@
     <div class="top"><button id="back" type="button" aria-label="Accueil" hidden>‹</button>
       <div class="title"><b id="lap"></b><span id="name"></span></div>
       <button id="state" type="button"></button></div>
-    <p id="track" role="status" hidden></p>
   </header>
   <main>
     <section id="v-course">
-      <div id="away" hidden></div>
+      <div id="tip" class="note" hidden><p>Le pourcentage est la chance que la voiture s'arrête d'ici 3 ou 8 tours. <b>Barre foncée : arrêt probable.</b> Touche une voiture pour ouvrir sa fiche.</p><button type="button">Compris</button></div>
+      <div id="away" class="note" hidden></div>
       <div class="heads"><span>Voiture</span><span>Pneu</span><span>Écart</span>
-        <div class="seg" role="group" aria-label="Chance d'arrêt dans les"><button id="h3" type="button">3 tours</button><button id="h8" type="button">8 tours</button></div><span id="ends" hidden>Arrêts</span></div>
+        <div id="within"><small>Arrêt d'ici</small><div class="seg" role="group" aria-label="Chance d'arrêt d'ici"><button id="h3" type="button">3 tours</button><button id="h8" type="button">8 tours</button></div></div><span id="ends" hidden>Arrêts</span></div>
       <ol id="cars"></ol>
       <p id="about" class="soft"></p></section>
     <section id="v-carte" hidden><div id="map"></div></section>

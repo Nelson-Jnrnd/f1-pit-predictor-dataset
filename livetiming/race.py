@@ -95,7 +95,8 @@ class Race:
         self.cars = {}
         self.now = None
         self.started = None
-        self.finished = False
+        self.finished = False    # the winner has crossed the line
+        self.closed = False      # so has everyone else
         self.rc = {}         # race control messages by position
         self.weather = []    # (t, rain, track_temp, raw)
         self.positions, self.intervals = [], []
@@ -119,8 +120,12 @@ class Race:
         status = d.get("Status")
         if status == "Started" and self.started is None and not snapshot:
             self._start(t)
-        if status in ("Finished", "Finalised", "Ends"):
-            self.finished = True
+        # Qualifying says "Finished" after each part, then starts again.
+        over = status in ("Finalised", "Ends")
+        if status == "Started":
+            self.finished = self.closed = False
+        elif over or status == "Finished" and self.info.get("Name") in (None, "Race", "Sprint"):
+            self.finished, self.closed = True, over
 
     def _on_SessionData(self, d, t, snapshot):
         # After a late connection this is where the start time is found.
@@ -274,10 +279,11 @@ class Race:
         done = max((c.done for c in self.cars.values()), default=0)
         return min(done + 1, self.total_laps or done + 1) if self.started else 0
 
-    def lap_start(self):
-        """When the leader began the lap it is running. None before the start."""
-        ends = [c.laps[self.lap - 1]["t1"] for c in self.cars.values() if self.lap - 1 in c.laps]
-        return min(ends, default=self.started)
+    def lap_start(self, back=0):
+        """When the leader began the lap it is running, or one `back` laps earlier. None if there is no such lap."""
+        lap = self.lap - back
+        ends = [c.laps[lap - 1]["t1"] for c in self.cars.values() if lap - 1 in c.laps]
+        return min(ends, default=self.started if lap == 1 else None)
 
     def line(self, num):
         return ((self.raw.get("TimingData") or {}).get("Lines") or {}).get(str(num)) or {}

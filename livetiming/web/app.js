@@ -1,6 +1,6 @@
 // The page: where the pictures come from, what the phone remembers, and what is on screen.
-import { TRACK, missed, news, remember, silent } from './alerts.js';
-import { esc, map, row, sheet, story } from './draw.js';
+import { TRACK, blind, missed, news, remember, silent } from './alerts.js';
+import { esc, map, row, sheet, spoken, story } from './draw.js';
 
 const $ = id => document.getElementById(id);
 const FILE = document.body.dataset.replay;            // a replay page that needs no server
@@ -14,6 +14,7 @@ const keep = () => { try { localStorage.setItem('live', JSON.stringify({ ...mine
 
 let race = null, cars = {}, before = null, told = {}, moves = {};
 let mode = 'wait', tab = 'course', opened = null, player = null;
+let soon = 0, stay = false, touched = null;
 let source = null, heard = 0, linked = false, away = null, install = null, said = '';
 
 function show(name) {
@@ -36,7 +37,7 @@ function take({ cars: moved = {}, ...rest }) {
 
 // Compare with the previous picture: alerts, and arrows for the places won or lost during the last lap.
 function compare(quiet) {
-  if (before && !quiet) {
+  if (before && !quiet && mode === 'race') {
     if (mine.alerts) news(before, race, mine.followed, told).forEach(toast);
     for (const c of race.cars) {
       const was = before.cars[c.num]?.pos;
@@ -59,15 +60,26 @@ function toast({ text, num, strong }) {
 
 // ---- drawing
 
-const put = (el, html) => { if (el.html !== html) { el.html = html; el.innerHTML = html; } };
+// A finger or a keyboard may be on a button about to be replaced: wait for the finger, give the focus back.
+function put(el, html) {
+  if (el.html === html || el.contains(touched)) return;
+  const old = document.activeElement, key = el.contains(old) && (old.id ? '#' + old.id : old.dataset.car ? `[data-car="${old.dataset.car}"]` : old.dataset.add ? `[data-add="${old.dataset.add}"]` : null);
+  el.html = html; el.innerHTML = html;
+  if (key) el.querySelector(key)?.focus({ preventScroll: true });
+}
+addEventListener('pointerdown', e => { touched = e.target; }, true);
+for (const e of ['click', 'pointercancel']) addEventListener(e, () => { touched = null; }, true);
+addEventListener('pointerup', () => setTimeout(() => { touched = null; }, 60), true); // the click comes just after
 
 function draw() {
   if (mode !== 'race' || !race) return;
   $('lap').textContent = race.finished ? 'Arrivée' : race.started ? `Tour ${race.lap}${race.laps ? '/' + race.laps : ''}` : 'Avant le départ';
   $('name').textContent = [race.name, race.session !== 'Race' && race.session, race.rain && 'pluie'].filter(Boolean).join(', ');
   $('back').hidden = FILE || !(race.finished || player);
-  const words = TRACK[race.track];
-  $('track').hidden = !words || race.finished; $('track').className = race.track; put($('track'), !words ? '' : words + (race.forecast && race.track !== 'yellow' ? '<small>chances d\'arrêt trop basses en ce moment</small>' : ''));
+  // The status takes the place of the race's name: nothing moves under the finger when it changes.
+  const status = !race.finished && TRACK[race.track];
+  if (status) $('name').textContent = status + (blind(race) ? ', chances cachées' : '');
+  document.querySelector('header').className = status ? race.track : '';
   state();
   ({ course, carte, fil, reglages })[tab]();
   if (opened) drawSheet();
@@ -76,7 +88,7 @@ function draw() {
 function state() {
   if (!race) return;
   const silence = Math.round((Date.now() - heard) / 1000) + (race.silence || 0), quiet = silence > 20 && race.started && !race.finished;
-  const [text, bad] = player ? ['Rejeu'] : !linked ? [`Coupé, ${silence} s`, true] : race.connected === false || quiet ? [`F1 muette, ${silence} s`, true]
+  const [text, bad] = player ? ['Rejeu'] : soon > Date.now() ? [`Reprise dans ${Math.ceil((soon - Date.now()) / 1000)} s`] : !linked ? [`Coupé, ${silence} s`, true] : race.connected === false || quiet ? [`F1 muette, ${silence} s`, true]
     : race.finished ? ['Terminé'] : [(race.replay ? 'Simulé' : 'En direct') + (mine.delay ? ` −${mine.delay} s` : '')];
   $('state').textContent = text; $('state').className = bad ? 'bad' : '';
   $('state').setAttribute('aria-label', `${text}. Régler le décalage avec la télé`);
@@ -85,19 +97,21 @@ function state() {
 function course() {
   for (const h of [3, 8]) $('h' + h).setAttribute('aria-pressed', h === mine.horizon);
   // Rows are kept and moved, never rebuilt: a finger already on a row still opens the right car.
-  const list = $('cars');
+  const list = $('cars'), hide = blind(race), horizon = race.finished ? 0 : mine.horizon;
+  $('tip').hidden = !!mine.read;
   race.cars.forEach((c, i) => {
     let el = list.querySelector(`:scope>[data-car="${c.num}"]`);
     if (!el) { el = document.createElement('li'); el.dataset.car = c.num; el.innerHTML = '<button type="button" class="row"></button>'; }
     if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null);
     const move = moves[c.num]?.until > race.lap ? moves[c.num].way : 0;
-    put(el.firstChild, row(c, race.finished ? 0 : mine.horizon, mine.followed.has(c.num), move));
+    put(el.firstChild, row(c, horizon, mine.followed.has(c.num), move, hide));
+    el.firstChild.setAttribute('aria-label', spoken(c, horizon, hide));
     el.className = (c.out ? 'out' : '') + (mine.followed.has(c.num) ? ' mine' : '');
   });
   while (list.children.length > race.cars.length) list.lastChild.remove();
-  $('ends').hidden = !race.finished; $('ends').previousElementSibling.hidden = race.finished;
+  $('ends').hidden = !race.finished; $('within').hidden = race.finished;
   $('about').textContent = race.finished ? '' : race.forecast
-    ? 'Barre pleine : au moins 40 % dans les 3 tours, ou 50 % dans les 8. En 2026, ces alertes étaient justes 40 % et 58 % du temps. L\'écart est celui avec la voiture de devant.'
+    ? 'Barre foncée : au moins 40 % dans les 3 tours, ou 50 % dans les 8. En 2026, ces alertes étaient justes 40 % et 58 % du temps. L\'écart est celui avec la voiture de devant.'
     : 'Pas de chances d\'arrêt pour cette séance.';
 }
 const carte = () => put($('map'), race.started ? map(race, mine.followed) : '<p class="soft">La carte se remplit à partir du premier tour.</p>');
@@ -125,7 +139,7 @@ function drawSheet() {
   const c = cars[opened];
   if (c) put($('sheet'), sheet(c, race, mine.followed.has(c.num)));
 }
-function open(num) { opened = +num; drawSheet(); if (!$('sheet').open) $('sheet').showModal(); }
+function open(num) { opened = +num; drawSheet(); if (!$('sheet').open) { $('sheet').showModal(); layer('sheet'); } }
 
 function go(name) {
   tab = name;
@@ -135,8 +149,8 @@ function go(name) {
 
 // ---- between races
 
-async function home() {
-  stop();
+async function home(chosen) {
+  stay = chosen === true; stop();
   const r = await fetch('home').catch(() => null);
   if (r?.status === 401) return show('door');
   if (!r?.ok) { $('waiting').textContent = 'Serveur injoignable. Nouvel essai dans 5 secondes…'; show('wait'); return setTimeout(home, 5000); }
@@ -151,9 +165,12 @@ async function home() {
     ${how()}`;
   show('home'); live();
 }
+// Back from the phone closes the car, then leaves the replay, before it leaves the app.
+const layer = name => { try { history.pushState({ layer: name }, ''); } catch { } };
+addEventListener('popstate', e => { if ($('sheet').open) $('sheet').close(); else if (player && !FILE && e.state?.layer !== 'replay') home(); });
 $('home').onclick = async e => {
   const b = e.target.closest('button');
-  if (b?.id === 'last') { show('race'); go('course'); }
+  if (b?.id === 'last') { stay = false; show('race'); go('course'); }
   if (b?.id === 'install') install.prompt();
   if (b?.dataset.replay) {
     b.disabled = true; b.lastChild.textContent = 'Chargement…';
@@ -182,15 +199,18 @@ function live() {
   const got = e => {
     if (me !== source) return;
     if (e.type === 'picture') clear();
-    take(JSON.parse(e.data)); heard = Date.now(); linked = true;
-    compare(first);
+    take(JSON.parse(e.data)); heard = Date.now(); linked = true; soon = 0;
+    compare(e.type === 'picture');
     if (first) { first = false; back(); }
     if (mode === 'home') {
-      if (race.name && !race.finished) { show('race'); go('course'); }
-      else if (race.finished) { $('last').hidden = false; $('last').textContent = `Voir l'arrivée : ${race.name}`; }
+      const running = race.name && !race.finished;
+      if (running && !stay) { show('race'); go('course'); }
+      else if (race.name) { $('last').hidden = false; $('last').className = running ? 'main' : ''; $('last').textContent = running ? `Revenir au direct : ${race.name}` : `Voir l'arrivée : ${race.name}`; }
     }
     draw();
   };
+  // The server has just started and waits for the TV: keep what is on screen.
+  me.addEventListener('soon', e => { soon = Date.now() + e.data * 1000; heard = Date.now(); linked = true; state(); });
   me.addEventListener('picture', got); me.addEventListener('changes', got);
   me.onerror = () => { linked = false; state(); if (me.readyState === EventSource.CLOSED && me === source) setTimeout(() => me === source && again(), 3000); };
 }
@@ -248,7 +268,7 @@ async function replay(file) {
     clock = Math.max(start, Math.min(t, end));
     if (at >= 0 && frames[at][0] > clock) at = -1;
     if (at < 0) clear();
-    while (at + 1 < frames.length && frames[at + 1][0] <= clock) { take(frames[++at][1]); if (!jump) compare(); }
+    while (at + 1 < frames.length && frames[at + 1][0] <= clock) { if (frames[at + 1][1].full) clear(); take(frames[++at][1]); if (!jump) compare(); }
     if (jump) compare(true);
     $('seek').value = clock; $('seek').setAttribute('aria-valuetext', `Tour ${race.lap}`); draw();
   };
@@ -259,6 +279,7 @@ async function replay(file) {
   $('seek').oninput = e => goTo(+e.target.value, true);
   player = setInterval(() => { const now = performance.now(); if (playing) { goTo(clock + (now - last) / 1000 * speed); if (at === frames.length - 1) play(false); } last = now; }, 250);
   $('player').hidden = false; $('away').hidden = true; document.body.classList.add('playing');
+  if (!FILE) layer('replay');
   show('race'); goTo(start, true); go('course'); play(!FILE);
 }
 
@@ -271,28 +292,30 @@ $('f0').onclick = () => { mine.all = false; keep(); draw(); };
 $('f1').onclick = () => { mine.all = true; keep(); draw(); };
 for (const id of ['cars', 'map', 'feed']) $(id).onclick = e => { const n = e.target.closest('[data-car]')?.dataset.car; if (n) open(n); };
 $('state').onclick = () => go('reglages');
-$('back').onclick = home;
+$('back').onclick = () => player ? history.back() : home();
 $('sheet').onclick = e => {
   const b = e.target.closest('button');
   if (e.target === $('sheet') || b?.id === 'close') return $('sheet').close();
   if (b?.id === 'follow') { mine.followed.has(opened) ? mine.followed.delete(opened) : mine.followed.add(opened); keep(); draw(); }
   if (b?.dataset.car) open(b.dataset.car);
 };
-$('sheet').onclose = () => { opened = null; };
+$('sheet').onclose = () => { opened = null; if (history.state?.layer === 'sheet') history.back(); };
+$('tip').onclick = e => { if (e.target.closest('button')) { mine.read = true; keep(); draw(); } };
 const delay = (s, text = '') => { said = text; mine.delay = Math.max(0, Math.min(120, Math.round(s))); keep(); draw(); live(); };
 $('v-reglages').onclick = async e => {
   const b = e.target.closest('button');
   if (b?.dataset.add) delay(mine.delay + +b.dataset.add);
-  if (b?.id === 'leave') { stop(); mode = 'left'; await home(); }
+  if (b?.id === 'leave') await home(true);
   if (b?.id === 'install') install.prompt();
   if (b?.id === 'sync') {
     const { ago } = await fetch('sync').then(r => r.json()).catch(() => ({}));
     if (ago == null) { said = 'Aucune course en cours. Réessaie après le départ.'; draw(); }
-    else delay(ago, `Réglé : ta télé a ${Math.round(ago)} s de retard. L'app attend maintenant autant.`);
+    else if (ago > 120) { said = 'La mesure dépasse 2 minutes. Réessaie au prochain passage sur la ligne.'; draw(); }
+    else delay(ago, ago < 1 ? 'Ta télé est presque en direct : aucun retard à attendre.' : `Réglé : ta télé a ${Math.round(ago)} s de retard. L'app attend maintenant autant.`);
   }
 };
 $('v-reglages').onchange = e => { mine[e.target.id] = e.target.checked; keep(); wake(); };
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); install = e; if (mode === 'home') home(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); install = e; if (mode === 'home') home(stay); });
 
 if (FILE) replay(FILE);
 else { navigator.serviceWorker?.register('sw.js').catch(() => { }); home(); }

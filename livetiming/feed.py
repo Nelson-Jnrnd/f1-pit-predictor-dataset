@@ -59,7 +59,7 @@ async def follow(url, emit, status=lambda connected: None):
                 emit(*message)
             try:
                 await connect_once(url, http, got)
-            except (aiohttp.ClientError, ConnectionError, asyncio.TimeoutError, OSError, json.JSONDecodeError) as e:
+            except Exception as e:  # whatever the server answers, try again: nobody is at the keyboard
                 log.warning("feed lost: %s", e or type(e).__name__)
             status(False)
             if time.monotonic() - began > 60:

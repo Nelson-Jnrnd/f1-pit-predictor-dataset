@@ -3,6 +3,8 @@ export const TRACK = { sc: 'Safety car', vsc: 'Safety car virtuelle', red: 'Drap
 export const TYRES = { SOFT: ['S', '#e0322b', 'tendres'], MEDIUM: ['M', '#f2c200', 'médiums'], HARD: ['H', '#ffffff', 'durs'], INTERMEDIATE: ['I', '#35a845', 'intermédiaires'], WET: ['W', '#2f7de0', 'pluie'] };
 export const CUT = { 3: 0.4, 8: 0.5 }; // from this chance on, the bar is solid: same cuts as the race map
 export const likely = (p, laps) => p != null && Math.round(p * 100) >= CUT[laps] * 100; // rounded as shown, so 40 % always looks the same
+// The model never learned to expect the rush to the pits of a neutral race: its chances are far too low there.
+export const blind = race => !!race.forecast && ['sc', 'vsc', 'red'].includes(race.track);
 export const place = n => n === 1 ? '1er' : `${n}e`;
 export const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
@@ -24,6 +26,7 @@ export function news(before, race, followed, told) {
   const out = [], close = [], who = watched(race, followed);
   if (race.finished) return before.finished ? out : [{ text: `Arrivée : ${race.cars.slice(0, 3).map(c => c.code).join(', ')}` }];
   if (neutral(before.track) !== neutral(race.track)) out.push({ text: neutral(race.track) === 'green' ? 'Piste libre' : TRACK[race.track], strong: neutral(race.track) !== 'green' });
+  if (/Practice|Qualifying|Shootout/.test(race.session)) return out; // in practice and qualifying, cars go in and out all the time
   for (const c of race.cars) {
     const was = before.cars[c.num], t = told[c.num] ??= {};
     if (!was) continue;
@@ -37,7 +40,7 @@ export function news(before, race, followed, told) {
     }
     if (!who.has(c.num)) continue;
     if (c.out && !was.out) out.push({ num: c.num, text: `${c.code} abandonne` });
-    if (likely(c.p3, 3) && !likely(was.p3, 3) && t.close !== c.stops) {
+    if (!blind(race) && likely(c.p3, 3) && !likely(was.p3, 3) && t.close !== c.stops) {
       t.close = c.stops;
       close.push(c);
     }

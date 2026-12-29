@@ -12,7 +12,7 @@ EVERY = 4.  # seconds of race between two pictures
 
 
 def pictures(events, forecaster):
-    race, chances, past, last, laps = Race(), {}, {}, None, 0
+    race, chances, past, last, laps, end = Race(), {}, {}, None, 0, None
     begin = next(t for t, topic, d in events if topic == "SessionStatus" and d.get("Status") == "Started") - 60
     for t, topic, d in events:
         if t >= begin and (last is None or t - last >= EVERY):
@@ -23,7 +23,9 @@ def pictures(events, forecaster):
                 view.remember(past, chances)
             # Through JSON, so that a comparison sees what the page would see.
             yield t - begin, json.loads(json.dumps(view.build(race, chances, forecaster is not None, past)))
-            if race.finished:
+            # Behind the winner, places still change until everyone is home.
+            end = end or t + 600 if race.finished else None
+            if race.closed or end and t > end:
                 return
         race.apply(topic, d, t)
 

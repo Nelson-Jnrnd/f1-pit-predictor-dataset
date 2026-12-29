@@ -9,7 +9,7 @@ This folder is separate from the rest of the repository. Only `forecast.py` reac
 
 The phone needs a server that runs during the race. Nothing has to be set except one password.
 
-- **[Deploy to Render](https://render.com/deploy?repo=https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset)**, from the phone. It asks for the password and gives a private address. The free plan sleeps after 15 minutes without a visitor, wakes up in about a minute, and keeps no recording.
+- **[Deploy to Render](https://render.com/deploy?repo=https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset)**, from the phone. It asks for the password and gives a private address. The free plan sleeps after 15 minutes without a visitor, wakes up in about a minute, and keeps no recording. A paid plan stays on, but needs a disk on `/data` to keep the races through a restart (see `render.yaml`).
 - **Any machine with Docker:** `docker build -f livetiming/Dockerfile -t livetiming .` from the top of the repository, then `docker run -p 8000:8000 -v live:/data -e LIVETIMING_PASSWORD=... livetiming`. Put HTTPS in front of it: without it, the phone cannot keep its screen on or install the app.
 
 It uses about 260 MB of memory. It refuses to start in the image without `LIVETIMING_PASSWORD`. Changing the password shuts every phone out.
@@ -44,6 +44,7 @@ The trained models are in `model/`, made by `python -m livetiming.prepare` after
 | The phone slept | Reconnects, and lists what was missed |
 | The network drops | Says so, with the age of the data, and tries again |
 | After the flag | Shows the result, and keeps the race to replay if the server has a disk |
+| The race is neutral | Hides the chances, which are far too low then (see Limits) |
 
 Alerts show only while the app is open: there is no notification on a locked phone.
 
@@ -106,14 +107,14 @@ No loss was measured on 2026, and a very small one on the two official recording
 - The two rows cannot be compared: the models learned from 2024, so its scores are flattered. Only the difference inside a row counts.
 - The 2024 recordings are the better test of a real feed, and there are only two. They also lack the weather, replaced by fixed values.
 - Part of the changes in 2026 come from the VSC and red flags that the after-race tables miss, so "after-race" is not the truth there.
-- On the page, a new chance came at most one second after the lap end, in 17 lap ends at real speed.
+- On the page, a new chance came at most one second after the lap end, in 17 lap ends at real speed. On a tenth of a processor, as the smallest hosts give, it took about 11 seconds, and 20 seconds to start.
 
 Details by race are in `results.json`.
 
 ## Limits
 
 - Exploratory work, like `research/beat-baseline/`. It does not follow the full V2 review process and changes no approved model or viewer.
-- The chances change when a car ends a lap, not in the middle of one. A safety car shows on the page at once, but moves the chances only at the next line crossing, and even then they stay too low: at Silverstone 2026, 17 cars stopped under the safety car of lap 48, with 1 to 9% announced for the next 3 laps. The app says so while it lasts.
+- The chances change when a car ends a lap, not in the middle of one. A safety car shows on the page at once, but moves the chances only at the next line crossing, and even then they stay too low: at Silverstone 2026, 17 cars stopped under the safety car of lap 48, with 1 to 9% announced for the next 3 laps. The app hides them while it lasts.
 - After a late connection, past lap dates are estimated, so the chances use less of the pace until a few laps have been seen.
 - OpenF1's data is for non-commercial use. No code from OpenF1 or undercut-f1 is used here.
 

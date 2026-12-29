@@ -9,7 +9,7 @@ self.addEventListener('fetch', e => {
   // The server first, so that a new version shows at once. A slow network gets the copy after 3 seconds.
   e.respondWith((async () => {
     const cache = await caches.open('shell'), copy = await cache.match(name);
-    const fresh = fetch(e.request).then(r => { if (r.ok) cache.put(name, r.clone()); return r; });
+    const fresh = fetch(e.request).then(r => { if (r.ok) cache.put(name, r.clone()); return r.ok || !copy ? r : copy; }); // a host answers with its own page while the server restarts
     if (!copy) return fresh;
     fresh.catch(() => {});
     return Promise.race([fresh, new Promise(done => setTimeout(done, 3000, copy.clone()))]).catch(() => copy);
