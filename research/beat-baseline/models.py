@@ -13,7 +13,7 @@ from sklearn.preprocessing import StandardScaler, SplineTransformer
 from sklearn.impute import SimpleImputer
 
 SEED, FLOOR = 5702026, 1e-6
-META = {"driver", "team", "T", "y", "y_red", "season", "round", "date", "circuit", "lap", "race"}
+META = {"driver", "team", "T", "y", "y_red", "season", "round", "date", "circuit", "lap", "race", "counts"}
 
 
 def expand(f, train):
@@ -25,7 +25,10 @@ def expand(f, train):
         n = np.where(y >= 0, np.minimum(y + 1, n), n)
     idx = np.repeat(np.arange(len(f)), n)
     h = np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
-    return idx, h, (h == y[idx]).astype(np.int8)
+    hit = h == y[idx]
+    if train and "counts" in f:  # stops of the other kind end the wait but are not a target
+        hit &= f.counts.to_numpy(bool)[idx]
+    return idx, h, hit.astype(np.int8)
 
 
 def q_open(f):
