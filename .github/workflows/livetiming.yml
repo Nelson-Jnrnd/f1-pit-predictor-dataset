@@ -1,10 +1,10 @@
 name: Live timing
 on:
   pull_request:
-    paths: ['livetiming/**', '.github/workflows/livetiming.yml']
+    paths: ['livetiming/**', 'research/beat-baseline/*.py', 'render.yaml', '.github/workflows/livetiming.yml']
   push:
     branches: [main]
-    paths: ['livetiming/**', '.github/workflows/livetiming.yml']
+    paths: ['livetiming/**', 'research/beat-baseline/*.py', 'render.yaml', '.github/workflows/livetiming.yml']
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -15,3 +15,20 @@ jobs:
           python-version: '3.13'
       - run: pip install -r livetiming/requirements.txt
       - run: python -m unittest livetiming.tests.test_livetiming
+      - run: node --test livetiming/tests/alerts.test.mjs
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f livetiming/Dockerfile -t livetiming .
+      - name: The server starts with its models, in the memory of a small host, and keeps its door shut
+        run: |
+          docker run -d --name live --memory 512m --cpus 0.5 -e LIVETIMING_PASSWORD=test -p 8000:8000 livetiming
+          for i in $(seq 60); do curl -sf localhost:8000/health && break; sleep 1; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/home)" = 401
+          curl -sf -c jar -H 'Content-Type: application/json' -d '{"password":"test"}' localhost:8000/login
+          curl -sf -b jar localhost:8000/home
+          docker logs live
+          if docker logs live 2>&1 | grep "no stop chances"; then exit 1; fi
+          docker stats --no-stream live
+          if docker run --rm livetiming; then echo "it started without a password"; exit 1; fi

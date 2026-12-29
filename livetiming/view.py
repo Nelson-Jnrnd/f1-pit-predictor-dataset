@@ -1,8 +1,35 @@
 """What leaves the server: the picture for the phone, and tables with OpenF1's names."""
-from .race import iso, number
+from .race import OPEN, iso, number
 
 
-def build(race, chances, forecast=True):
+def remember(past, chances):
+    """Keep the 8-lap chance (in %) each car had after each lap, for the race map."""
+    for num, p in chances.items():
+        row = past.setdefault(num, [])
+        row.extend([None] * (p["lap"] - len(row)))
+        row[p["lap"] - 1] = round(p["p8"] * 100)
+
+
+def leader_lap(race, t):
+    """The lap the leader was running at that time."""
+    lap = 1 + max((sum(x["t1"] <= t for x in c.laps.values()) for c in race.cars.values()), default=0)
+    return min(lap, race.total_laps or lap)
+
+
+def tyre_set(race, c, v):
+    """[compound, first lap, lap of the leader at the stop, second of race]. A stop we did not see has its own lap, and no time."""
+    lap = v["lap"] + 1
+    return [race.tyres(c, lap)[0], lap] + ([leader_lap(race, v["t_in"]), round(v["t_in"] - race.started)] if v["t_in"] else [v["lap"], None])
+
+
+def neutral(race):
+    """Safety cars, virtual ones and red flags: [kind, first lap, last lap or None, start, end or None], start and end in seconds of race."""
+    p = race.periods()
+    return sorted(([k, leader_lap(race, a), None if b == OPEN else leader_lap(race, b), round(a - race.started), None if b == OPEN else round(b - race.started)]
+                   for k in ("sc", "vsc", "red") for a, b in p[k] if race.started and b > race.started), key=lambda x: x[3])
+
+
+def build(race, chances, forecast=True, past=None):
     """Everything the phone shows, in one object."""
     drivers, cars = race.raw.get("DriverList") or {}, []
     for num in {int(k) for k in drivers if k.isdigit()} | set(race.cars):
@@ -14,7 +41,9 @@ def build(race, chances, forecast=True):
                    pos=number(line.get("Position")), gap=line.get("GapToLeader") or "",
                    ahead=(line.get("IntervalToPositionAhead") or {}).get("Value") or "", lap=c.done,
                    tyre=compound, age=max(age - 1, 0) if age else None, stops=len(race.stops(c)), pit=c.in_pit, out=out,
-                   sets=[(race.tyres(c, 1)[0], 1)] + [(race.tyres(c, v["lap"] + 1)[0], v["lap"] + 1) for v in race.stops(c)])
+                   sets=[[race.tyres(c, 1)[0], 1]] + [tyre_set(race, c, v) for v in race.stops(c)])
+        if past and num in past:
+            car["past"] = past[num][:c.done]
         p = chances.get(num)
         if p and not out and not race.finished and c.done - p["lap"] <= 1:
             car |= dict(p3=p["p3"], p8=p["p8"], none=p["none"])
@@ -24,7 +53,7 @@ def build(race, chances, forecast=True):
     # Blue flags and deleted lap times would push out the messages that matter.
     rc = [m for _, m in sorted(race.rc.items()) if m.get("Flag") != "BLUE" and " DELETED - " not in str(m.get("Message"))][-8:]
     return dict(name=(race.info.get("Meeting") or {}).get("Name"), session=race.info.get("Name"), date=(race.info.get("StartDate") or "")[:10],
-                lap=race.lap, laps=race.total_laps, started=race.started is not None, finished=race.finished, track=race.track(), time=iso(race.now),
+                lap=race.lap, laps=race.total_laps, started=race.started is not None, finished=race.finished, track=race.track(), neutral=neutral(race), time=iso(race.now),
                 forecast=forecast and race.info.get("Name") == "Race",
                 rain=bool(w[1]) if w else None, track_temp=w[2] if w else None, cars=cars,
                 messages=[dict(t=iso(m["t"]), text=m.get("Message"), flag=m.get("Flag"), lap=m.get("Lap")) for m in reversed(rc)])
