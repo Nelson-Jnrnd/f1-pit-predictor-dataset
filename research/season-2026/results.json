@@ -1,0 +1,635 @@
+{
+ "races": [
+  {
+   "round": 1,
+   "date": "2026-03-08",
+   "name": "Australian Grand Prix",
+   "circuit": "albert_park",
+   "laps": 58,
+   "N": 58,
+   "share": 1.003988035892323,
+   "used": true
+  },
+  {
+   "round": 2,
+   "date": "2026-03-15",
+   "name": "Chinese Grand Prix",
+   "circuit": "shanghai",
+   "laps": 56,
+   "N": 56,
+   "share": 1.0054406964091405,
+   "used": true
+  },
+  {
+   "round": 3,
+   "date": "2026-03-29",
+   "name": "Japanese Grand Prix",
+   "circuit": "suzuka",
+   "laps": 53,
+   "N": 53,
+   "share": 1.0018083182640145,
+   "used": true
+  },
+  {
+   "round": 4,
+   "date": "2026-05-03",
+   "name": "Miami Grand Prix",
+   "circuit": "miami",
+   "laps": 57,
+   "N": 57,
+   "share": 1.0038535645472062,
+   "used": true
+  },
+  {
+   "round": 5,
+   "date": "2026-05-24",
+   "name": "Canadian Grand Prix",
+   "circuit": "villeneuve",
+   "laps": 68,
+   "N": 70,
+   "share": 1.0049751243781095,
+   "used": true
+  },
+  {
+   "round": 6,
+   "date": "2026-06-07",
+   "name": "Monaco Grand Prix",
+   "circuit": "monaco",
+   "laps": 78,
+   "N": 78,
+   "share": 1.0048442906574395,
+   "used": true
+  },
+  {
+   "round": 7,
+   "date": "2026-06-14",
+   "name": "Barcelona Grand Prix",
+   "circuit": "catalunya",
+   "laps": 66,
+   "N": 66,
+   "share": 1.005672609400324,
+   "used": true
+  },
+  {
+   "round": 8,
+   "date": "2026-06-28",
+   "name": "Austrian Grand Prix",
+   "circuit": "red_bull_ring",
+   "laps": 71,
+   "N": 71,
+   "share": 1.0029895366218236,
+   "used": true
+  },
+  {
+   "round": 9,
+   "date": "2026-07-05",
+   "name": "British Grand Prix",
+   "circuit": "silverstone",
+   "laps": 52,
+   "N": 52,
+   "share": 1.0036036036036036,
+   "used": true
+  },
+  {
+   "round": 10,
+   "date": "2026-07-19",
+   "name": "Belgian Grand Prix",
+   "circuit": "spa",
+   "laps": 44,
+   "N": 44,
+   "share": 1.0034443168771527,
+   "used": true
+  },
+  {
+   "round": 11,
+   "date": "2026-07-26",
+   "name": "Hungarian Grand Prix",
+   "circuit": "hungaroring",
+   "laps": 70,
+   "N": 70,
+   "share": 1.0020993701889434,
+   "used": true
+  },
+  {
+   "round": 12,
+   "date": "2026-08-23",
+   "name": "Dutch Grand Prix",
+   "circuit": "zandvoort",
+   "laps": 72,
+   "N": 72,
+   "share": 1.0043923865300146,
+   "used": true
+  },
+  {
+   "round": 13,
+   "date": "2026-09-06",
+   "name": "Italian Grand Prix",
+   "circuit": "monza",
+   "laps": 53,
+   "N": 53,
+   "share": 1.002851711026616,
+   "used": true
+  },
+  {
+   "round": 14,
+   "date": "2026-09-13",
+   "name": "Spanish Grand Prix",
+   "circuit": "madring",
+   "laps": 57,
+   "N": 57,
+   "share": 1.0036199095022624,
+   "used": true
+  },
+  {
+   "round": 15,
+   "date": "2026-09-26",
+   "name": "Azerbaijan Grand Prix",
+   "circuit": "baku",
+   "laps": 51,
+   "N": 51,
+   "share": 1.007172131147541,
+   "used": true
+  },
+  {
+   "round": 16,
+   "date": "2026-10-04",
+   "name": "Bahrain Grand Prix in Malaysia",
+   "circuit": "sepang",
+   "laps": 55,
+   "N": 55,
+   "share": 1.0026269702276707,
+   "used": true
+  },
+  {
+   "round": 17,
+   "date": "2026-10-11",
+   "name": "Singapore Grand Prix",
+   "circuit": "marina_bay",
+   "laps": 62,
+   "N": 62,
+   "share": 1.0032362459546926,
+   "used": true
+  },
+  {
+   "round": 18,
+   "date": "2026-10-25",
+   "name": "United States Grand Prix",
+   "circuit": "americas",
+   "laps": 56,
+   "N": 56,
+   "share": 1.002579535683577,
+   "used": true
+  },
+  {
+   "round": 19,
+   "date": "2026-11-01",
+   "name": "Mexico City Grand Prix",
+   "circuit": "rodriguez",
+   "laps": 71,
+   "N": 71,
+   "share": 1.0036656891495601,
+   "used": true
+  },
+  {
+   "round": 20,
+   "date": "2026-11-08",
+   "name": "Brazilian Grand Prix",
+   "circuit": "interlagos",
+   "laps": 71,
+   "N": 71,
+   "share": 1.0013937282229965,
+   "used": true
+  },
+  {
+   "round": 21,
+   "date": "2026-11-22",
+   "name": "Las Vegas Grand Prix",
+   "circuit": "vegas",
+   "laps": 50,
+   "N": 50,
+   "share": 1.0040609137055838,
+   "used": true
+  },
+  {
+   "round": 22,
+   "date": "2026-11-29",
+   "name": "Qatar Grand Prix",
+   "circuit": "losail",
+   "laps": 57,
+   "N": 57,
+   "share": 0.9956101843722563,
+   "used": true
+  },
+  {
+   "round": 23,
+   "date": "2026-12-06",
+   "name": "Abu Dhabi Grand Prix",
+   "circuit": "yas_marina",
+   "laps": 58,
+   "N": 58,
+   "share": 1.0025996533795494,
+   "used": true
+  }
+ ],
+ "laps": 26401,
+ "rows_rechecked": 276,
+ "inputs_that_moved": {},
+ "models": {
+  "B0": {
+   "logloss": 2.4114873500870533,
+   "ap3": 0.07991931265584111,
+   "ap8": 0.22202856525164721,
+   "brier3": 0.08063238664562912,
+   "brier8": 0.1712361103359238,
+   "imminent_right": null,
+   "imminent_laps": 0,
+   "probable_right": null,
+   "probable_laps": 0
+  },
+  "H1": {
+   "logloss": 2.281342693001531,
+   "ap3": 0.21581352138397072,
+   "ap8": 0.4728079661244904,
+   "brier3": 0.07527647052350454,
+   "brier8": 0.14790599246891634,
+   "imminent_right": 0.36585365853658536,
+   "imminent_laps": 41,
+   "probable_right": 0.5483973341796256,
+   "probable_laps": 3151
+  },
+  "blend": {
+   "logloss": 2.2579530103211805,
+   "ap3": 0.28117744394390043,
+   "ap8": 0.5447237116457738,
+   "brier3": 0.07260506757322246,
+   "brier8": 0.1409880429763824,
+   "imminent_right": 0.4024514811031665,
+   "imminent_laps": 979,
+   "probable_right": 0.5787385129490392,
+   "probable_laps": 4788
+  }
+ },
+ "gain": {
+  "B0": {
+   "gain": 0.15353433976587266,
+   "low": 0.04999542165690088,
+   "high": 0.2498787381626127,
+   "races_better": 18,
+   "races": 23
+  },
+  "H1": {
+   "gain": 0.02338968268035045,
+   "low": -0.018106688127220844,
+   "high": 0.06395371850482316,
+   "races_better": 14,
+   "races": 23
+  }
+ },
+ "levels": {
+  "imminent": {
+   "laps": 979,
+   "right": 0.4024514811031665,
+   "first_lap_right": 0.3807531380753138,
+   "chance_level": 0.0887087610317791,
+   "stops_flagged": 0.20512820512820512
+  },
+  "probable": {
+   "laps": 4788,
+   "right": 0.5787385129490392,
+   "first_lap_right": 0.4416243654822335,
+   "chance_level": 0.22654444907389873,
+   "stops_flagged": 0.5677655677655677
+  }
+ },
+ "reliability": {
+  "within_3": [
+   {
+    "band": "0-10%",
+    "laps": 17709,
+    "races": 23,
+    "announced": 0.0369960464101511,
+    "seen": 0.0380032751708171,
+    "low": 0.026528236713849313,
+    "high": 0.049613725834754485
+   },
+   {
+    "band": "10-20%",
+    "laps": 4244,
+    "races": 23,
+    "announced": 0.14603603960258746,
+    "seen": 0.10933081998114987,
+    "low": 0.07424439663862797,
+    "high": 0.14908973825444638
+   },
+   {
+    "band": "20-30%",
+    "laps": 2242,
+    "races": 23,
+    "announced": 0.24691220846699963,
+    "seen": 0.19491525423728814,
+    "low": 0.14896939140227,
+    "high": 0.25600257945647165
+   },
+   {
+    "band": "30-40%",
+    "laps": 1227,
+    "races": 23,
+    "announced": 0.3446111450471164,
+    "seen": 0.30480847595762023,
+    "low": 0.24569035424669228,
+    "high": 0.37099618154180924
+   },
+   {
+    "band": "40-50%",
+    "laps": 720,
+    "races": 22,
+    "announced": 0.44367235822846124,
+    "seen": 0.3611111111111111,
+    "low": 0.29662068099867633,
+    "high": 0.4511957755137246
+   },
+   {
+    "band": "50-60%",
+    "laps": 232,
+    "races": 16,
+    "announced": 0.5394635520432082,
+    "seen": 0.5344827586206896,
+    "low": 0.4416424433586905,
+    "high": 0.7037247474747473
+   }
+  ],
+  "within_8": [
+   {
+    "band": "0-10%",
+    "laps": 9622,
+    "races": 23,
+    "announced": 0.05223940627573273,
+    "seen": 0.06703388069008522,
+    "low": 0.03265385829635513,
+    "high": 0.10388672257426342
+   },
+   {
+    "band": "10-20%",
+    "laps": 4814,
+    "races": 23,
+    "announced": 0.1431106159793249,
+    "seen": 0.12775238886580806,
+    "low": 0.09696514366462552,
+    "high": 0.1620497142343152
+   },
+   {
+    "band": "20-30%",
+    "laps": 3067,
+    "races": 23,
+    "announced": 0.24862546875859698,
+    "seen": 0.2331268340397783,
+    "low": 0.1586065874493638,
+    "high": 0.3117030681367512
+   },
+   {
+    "band": "30-40%",
+    "laps": 2214,
+    "races": 23,
+    "announced": 0.34680521471839826,
+    "seen": 0.2886178861788618,
+    "low": 0.20889518042301705,
+    "high": 0.3742872999072711
+   },
+   {
+    "band": "40-50%",
+    "laps": 1896,
+    "races": 23,
+    "announced": 0.4493410300996276,
+    "seen": 0.3143459915611814,
+    "low": 0.22402294343568396,
+    "high": 0.4205279800168288
+   },
+   {
+    "band": "50-60%",
+    "laps": 1716,
+    "races": 23,
+    "announced": 0.5489644669800466,
+    "seen": 0.4493006993006993,
+    "low": 0.36588080406251733,
+    "high": 0.5482876955209696
+   },
+   {
+    "band": "60-70%",
+    "laps": 1416,
+    "races": 23,
+    "announced": 0.6473212839860948,
+    "seen": 0.5833333333333334,
+    "low": 0.5041073133853254,
+    "high": 0.6773510628116
+   },
+   {
+    "band": "70-80%",
+    "laps": 1033,
+    "races": 23,
+    "announced": 0.7479593985738575,
+    "seen": 0.6563407550822846,
+    "low": 0.5816342965852498,
+    "high": 0.738098514034122
+   },
+   {
+    "band": "80-90%",
+    "laps": 566,
+    "races": 19,
+    "announced": 0.8412405813113294,
+    "seen": 0.8021201413427562,
+    "low": 0.743341902868994,
+    "high": 0.8738891669447224
+   },
+   {
+    "band": "90-100%",
+    "laps": 57,
+    "races": 6,
+    "announced": 0.9160859243095067,
+    "seen": 0.7368421052631579,
+    "low": 0.6379310344827587,
+    "high": 1.0
+   }
+  ]
+ },
+ "track": [
+  {
+   "neutralised": false,
+   "laps": 25258,
+   "announced3": 0.10518740770383235,
+   "seen3": 0.08848681605827856,
+   "announced8": 0.26124901149795365,
+   "seen8": 0.2289175706706786
+  },
+  {
+   "neutralised": true,
+   "laps": 1143,
+   "announced3": 0.04892864785974467,
+   "seen3": 0.09361329833770779,
+   "announced8": 0.1180203675669471,
+   "seen8": 0.17410323709536307
+  }
+ ],
+ "by_race": [
+  {
+   "round": 1,
+   "circuit": "albert_park",
+   "loss_B0": 2.1536040927433646,
+   "loss_H1": 1.969694241025076,
+   "loss": 2.0544392540245098
+  },
+  {
+   "round": 2,
+   "circuit": "shanghai",
+   "loss_B0": 1.7654364978308,
+   "loss_H1": 1.5845687293855006,
+   "loss": 1.6025017688191132
+  },
+  {
+   "round": 3,
+   "circuit": "suzuka",
+   "loss_B0": 1.8677754895039969,
+   "loss_H1": 1.4242979427775815,
+   "loss": 1.4047560699011672
+  },
+  {
+   "round": 4,
+   "circuit": "miami",
+   "loss_B0": 2.057369313171375,
+   "loss_H1": 1.7318326216089102,
+   "loss": 1.7034345158621491
+  },
+  {
+   "round": 5,
+   "circuit": "villeneuve",
+   "loss_B0": 2.3100056622662652,
+   "loss_H1": 2.1764061982663363,
+   "loss": 2.2856037642562153
+  },
+  {
+   "round": 6,
+   "circuit": "monaco",
+   "loss_B0": 3.393183616702613,
+   "loss_H1": 3.6663929277613367,
+   "loss": 3.8242444115154597
+  },
+  {
+   "round": 7,
+   "circuit": "catalunya",
+   "loss_B0": 2.5186031425488107,
+   "loss_H1": 2.3940527612775493,
+   "loss": 2.235106688418756
+  },
+  {
+   "round": 8,
+   "circuit": "red_bull_ring",
+   "loss_B0": 2.5166724326611645,
+   "loss_H1": 2.1689653310300216,
+   "loss": 2.0389175724085264
+  },
+  {
+   "round": 9,
+   "circuit": "silverstone",
+   "loss_B0": 3.255929879135946,
+   "loss_H1": 3.3634086127378833,
+   "loss": 3.296100723698082
+  },
+  {
+   "round": 10,
+   "circuit": "spa",
+   "loss_B0": 1.886402635173089,
+   "loss_H1": 1.5490375445453122,
+   "loss": 1.4567372504478497
+  },
+  {
+   "round": 11,
+   "circuit": "hungaroring",
+   "loss_B0": 2.603438303813825,
+   "loss_H1": 2.42937688130716,
+   "loss": 2.350045688917623
+  },
+  {
+   "round": 12,
+   "circuit": "zandvoort",
+   "loss_B0": 2.695084248915093,
+   "loss_H1": 2.4736120144165548,
+   "loss": 2.308952748905368
+  },
+  {
+   "round": 13,
+   "circuit": "monza",
+   "loss_B0": 1.5860448273089298,
+   "loss_H1": 1.787131370388343,
+   "loss": 1.5850160166590028
+  },
+  {
+   "round": 14,
+   "circuit": "madring",
+   "loss_B0": 2.3636153393531756,
+   "loss_H1": 2.2120806277330387,
+   "loss": 2.181383077932944
+  },
+  {
+   "round": 15,
+   "circuit": "baku",
+   "loss_B0": 2.4090147690535386,
+   "loss_H1": 2.3315779892488315,
+   "loss": 2.2098995269178836
+  },
+  {
+   "round": 16,
+   "circuit": "sepang",
+   "loss_B0": 2.3150750166419956,
+   "loss_H1": 2.421724375883726,
+   "loss": 2.425396607876876
+  },
+  {
+   "round": 17,
+   "circuit": "marina_bay",
+   "loss_B0": 2.079966655493613,
+   "loss_H1": 2.0409749546346845,
+   "loss": 2.1024156268331664
+  },
+  {
+   "round": 18,
+   "circuit": "americas",
+   "loss_B0": 2.2791680298190466,
+   "loss_H1": 1.9730301455986001,
+   "loss": 1.9169759135765383
+  },
+  {
+   "round": 19,
+   "circuit": "rodriguez",
+   "loss_B0": 2.6859871015709382,
+   "loss_H1": 2.495958687705604,
+   "loss": 2.5199503062391178
+  },
+  {
+   "round": 20,
+   "circuit": "interlagos",
+   "loss_B0": 3.2324437657734704,
+   "loss_H1": 3.3668544035308443,
+   "loss": 3.47607385035671
+  },
+  {
+   "round": 21,
+   "circuit": "vegas",
+   "loss_B0": 1.7079485044581915,
+   "loss_H1": 1.5169202436776867,
+   "loss": 1.5139371847016498
+  },
+  {
+   "round": 22,
+   "circuit": "losail",
+   "loss_B0": 2.39019820224573,
+   "loss_H1": 2.1246410472071564,
+   "loss": 2.026972806690708
+  },
+  {
+   "round": 23,
+   "circuit": "yas_marina",
+   "loss_B0": 2.2813997011766856,
+   "loss_H1": 1.9917885548383967,
+   "loss": 2.0779765482041017
+  }
+ ]
+}

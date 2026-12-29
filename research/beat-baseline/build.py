@@ -185,6 +185,22 @@ def from_openf1(raw, cal):
     return d[COLS]
 
 
+def drop_same_tyre_visits(d):
+    """A pit visit is a stop only if the tyres changed.
+
+    Drive-through penalties, laps behind the safety car through the pit lane, and red flags can
+    split a stint although the car keeps its tyres. The mark: the next lap has the same compound
+    and the tyre age simply goes on. `check_visits.py` compares this rule with measured stop times.
+    """
+    d = d.sort_values(["season", "round", "driver", "lap"]).reset_index(drop=True)
+    car = ["season", "round", "driver"]; nxt = d.groupby(car)[["lap", "compound", "age"]].shift(-1)
+    same = d.service & (nxt.lap == d.lap + 1) & (nxt.compound == d.compound) & (nxt.age == d.age + 1)
+    d["service"] &= ~same
+    d["stint"] = 1. + d.groupby(car).service.transform(lambda v: v.shift(fill_value=False).cumsum())
+    print("Pit visits on the same tyres, no longer counted as stops:", int(same.sum()))
+    return d
+
+
 if __name__ == "__main__":
     raw, cal, dest = Path(sys.argv[1]), calendar(sys.argv[2]), sys.argv[3]
     if "--csv2023" in sys.argv:
@@ -192,6 +208,6 @@ if __name__ == "__main__":
     else:
         d = pd.concat([from_csv(cal, set(range(2018, 2023))), from_openf1(raw, cal)], ignore_index=True)
         d = d[[(s, r) not in EXCLUDED for s, r in zip(d.season, d["round"])]]
-    d = d.sort_values(["season", "round", "driver", "lap"]).reset_index(drop=True)
+    d = drop_same_tyre_visits(d)
     d.to_parquet(dest)
     print(d.groupby("season").agg(races=("round", "nunique"), laps=("lap", "size"), stops=("service", "sum")))

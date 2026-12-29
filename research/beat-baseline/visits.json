@@ -1,0 +1,86 @@
+{
+ "visits": 5660,
+ "dropped": 416,
+ "tyre_data_missing": 0,
+ "by_season": [
+  {
+   "season": 2018,
+   "sum": 5,
+   "size": 445
+  },
+  {
+   "season": 2019,
+   "sum": 8,
+   "size": 647
+  },
+  {
+   "season": 2020,
+   "sum": 37,
+   "size": 533
+  },
+  {
+   "season": 2021,
+   "sum": 131,
+   "size": 795
+  },
+  {
+   "season": 2022,
+   "sum": 24,
+   "size": 741
+  },
+  {
+   "season": 2023,
+   "sum": 70,
+   "size": 900
+  },
+  {
+   "season": 2024,
+   "sum": 48,
+   "size": 809
+  },
+  {
+   "season": 2025,
+   "sum": 93,
+   "size": 790
+  }
+ ],
+ "races_with_stop_times": 29,
+ "standing_still": [
+  {
+   "dropped": false,
+   "track": "green",
+   "visits": 668,
+   "stood_still": 648
+  },
+  {
+   "dropped": false,
+   "track": "red flag",
+   "visits": 16,
+   "stood_still": 0
+  },
+  {
+   "dropped": false,
+   "track": "safety car or VSC",
+   "visits": 181,
+   "stood_still": 165
+  },
+  {
+   "dropped": true,
+   "track": "green",
+   "visits": 8,
+   "stood_still": 5
+  },
+  {
+   "dropped": true,
+   "track": "red flag",
+   "visits": 1,
+   "stood_still": 1
+  },
+  {
+   "dropped": true,
+   "track": "safety car or VSC",
+   "visits": 122,
+   "stood_still": 1
+  }
+ ]
+}
