@@ -62,5 +62,7 @@ async def follow(url, emit, status=lambda connected: None):
             except (aiohttp.ClientError, ConnectionError, asyncio.TimeoutError, OSError, json.JSONDecodeError) as e:
                 log.warning("feed lost: %s", e or type(e).__name__)
             status(False)
-            wait = 1. if time.monotonic() - began > 60 else min(wait * 2, 30.)
+            if time.monotonic() - began > 60:
+                wait = 1.
             await asyncio.sleep(wait)
+            wait = min(wait * 2, 30.)

@@ -21,13 +21,13 @@ def build(race, chances, forecast=True):
         cars.append(car)
     cars.sort(key=lambda c: (c["out"], c["pos"] or 99))
     w = race.weather[-1] if race.weather else None
-    rc = [race.rc[i] for i in sorted(race.rc)][-30:]
+    # Blue flags and deleted lap times would push out the messages that matter.
+    rc = [m for _, m in sorted(race.rc.items()) if m.get("Flag") != "BLUE" and " DELETED - " not in str(m.get("Message"))][-8:]
     return dict(name=(race.info.get("Meeting") or {}).get("Name"), session=race.info.get("Name"), date=(race.info.get("StartDate") or "")[:10],
                 lap=race.lap, laps=race.total_laps, started=race.started is not None, finished=race.finished, track=race.track(), time=iso(race.now),
                 forecast=forecast and race.info.get("Name") == "Race",
                 rain=bool(w[1]) if w else None, track_temp=w[2] if w else None, cars=cars,
-                messages=[dict(t=iso(m["t"]), text=m.get("Message"), flag=m.get("Flag"), lap=m.get("Lap")) for m in reversed(rc)
-                          if m.get("Flag") not in ("BLUE",)][:8])
+                messages=[dict(t=iso(m["t"]), text=m.get("Message"), flag=m.get("Flag"), lap=m.get("Lap")) for m in reversed(rc)])
 
 
 def changes(old, new):

@@ -1,0 +1,528 @@
+{
+ "official recordings 2024": {
+  "all": {
+   "checked": 446,
+   "log_loss_after": 1.8302,
+   "log_loss_live": 1.843,
+   "p8_mean_gap": 0.005,
+   "p3_mean_gap": 0.0022,
+   "p8_moved_over_10_points": 0.009,
+   "p3_moved_over_10_points": 0.0045,
+   "same_imminent": 1.0,
+   "same_probable": 0.9933,
+   "inputs_that_differ": {
+    "compound": 0.0112,
+    "age": 0.0112,
+    "must_change": 0.009,
+    "vsc": 0.0022,
+    "rain": 0.0067,
+    "track_temp": 1.0,
+    "race_stint_len": 0.0269,
+    "ahead_since_stop": 0.0022,
+    "mate_since_stop": 0.0022
+   }
+  },
+  "races": {
+   "2024:10": {
+    "checked": 215,
+    "log_loss_after": 1.711,
+    "log_loss_live": 1.7104,
+    "p8_mean_gap": 0.0022,
+    "p3_mean_gap": 0.0013,
+    "p8_moved_over_10_points": 0.0,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 1.0,
+    "same_probable": 1.0,
+    "inputs_that_differ": {
+     "rain": 0.014,
+     "track_temp": 1.0
+    }
+   },
+   "2024:11": {
+    "checked": 231,
+    "log_loss_after": 1.9412,
+    "log_loss_live": 1.9665,
+    "p8_mean_gap": 0.0076,
+    "p3_mean_gap": 0.003,
+    "p8_moved_over_10_points": 0.0173,
+    "p3_moved_over_10_points": 0.0087,
+    "same_imminent": 1.0,
+    "same_probable": 0.987,
+    "inputs_that_differ": {
+     "compound": 0.0216,
+     "age": 0.0216,
+     "must_change": 0.0173,
+     "vsc": 0.0043,
+     "track_temp": 1.0,
+     "race_stint_len": 0.0519,
+     "ahead_since_stop": 0.0043,
+     "mate_since_stop": 0.0043
+    }
+   }
+  }
+ },
+ "rebuilt races 2026": {
+  "all": {
+   "checked": 4395,
+   "log_loss_after": 2.2719,
+   "log_loss_live": 2.2705,
+   "p8_mean_gap": 0.0099,
+   "p3_mean_gap": 0.0052,
+   "p8_moved_over_10_points": 0.02,
+   "p3_moved_over_10_points": 0.0084,
+   "same_imminent": 0.9918,
+   "same_probable": 0.9854,
+   "inputs_that_differ": {
+    "compound": 0.0241,
+    "age": 0.0214,
+    "stops": 0.0143,
+    "just_pitted": 0.0064,
+    "must_change": 0.0173,
+    "position": 0.0007,
+    "running": 0.0002,
+    "gap_ahead": 0.0007,
+    "gap_behind": 0.0002,
+    "sc": 0.0027,
+    "vsc": 0.0248,
+    "red": 0.0023,
+    "yellow": 0.0109,
+    "field_stopped_3": 0.0014,
+    "race_stint_len": 0.1028,
+    "ahead_since_stop": 0.0148,
+    "mate_since_stop": 0.0123
+   }
+  },
+  "races": {
+   "2026:1": {
+    "checked": 164,
+    "log_loss_after": 2.0884,
+    "log_loss_live": 2.0541,
+    "p8_mean_gap": 0.0246,
+    "p3_mean_gap": 0.0124,
+    "p8_moved_over_10_points": 0.0305,
+    "p3_moved_over_10_points": 0.0183,
+    "same_imminent": 0.9878,
+    "same_probable": 0.9634,
+    "inputs_that_differ": {
+     "compound": 0.0305,
+     "age": 0.2256,
+     "stops": 0.0488,
+     "just_pitted": 0.0183,
+     "must_change": 0.0183,
+     "vsc": 0.0732,
+     "yellow": 0.0061,
+     "race_stint_len": 0.5549,
+     "ahead_since_stop": 0.128,
+     "mate_since_stop": 0.1646
+    }
+   },
+   "2026:10": {
+    "checked": 142,
+    "log_loss_after": 1.4252,
+    "log_loss_live": 1.4367,
+    "p8_mean_gap": 0.0109,
+    "p3_mean_gap": 0.0056,
+    "p8_moved_over_10_points": 0.0,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 0.9859,
+    "same_probable": 0.993,
+    "inputs_that_differ": {
+     "vsc": 0.0141,
+     "yellow": 0.0563
+    }
+   },
+   "2026:11": {
+    "checked": 235,
+    "log_loss_after": 2.3712,
+    "log_loss_live": 2.3708,
+    "p8_mean_gap": 0.0002,
+    "p3_mean_gap": 0.0001,
+    "p8_moved_over_10_points": 0.0,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 1.0,
+    "same_probable": 1.0,
+    "inputs_that_differ": {
+     "position": 0.0043,
+     "gap_ahead": 0.0043,
+     "vsc": 0.0128,
+     "race_stint_len": 0.0043
+    }
+   },
+   "2026:12": {
+    "checked": 225,
+    "log_loss_after": 2.3282,
+    "log_loss_live": 2.3289,
+    "p8_mean_gap": 0.0011,
+    "p3_mean_gap": 0.0006,
+    "p8_moved_over_10_points": 0.0,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 1.0,
+    "same_probable": 1.0,
+    "inputs_that_differ": {
+     "compound": 0.0044,
+     "age": 0.0044,
+     "stops": 0.0044,
+     "just_pitted": 0.0044,
+     "must_change": 0.0044,
+     "vsc": 0.04,
+     "red": 0.0178,
+     "yellow": 0.0089,
+     "ahead_since_stop": 0.0089,
+     "mate_since_stop": 0.0044
+    }
+   },
+   "2026:13": {
+    "checked": 172,
+    "log_loss_after": 1.6016,
+    "log_loss_live": 1.6115,
+    "p8_mean_gap": 0.0039,
+    "p3_mean_gap": 0.002,
+    "p8_moved_over_10_points": 0.0,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 0.9942,
+    "same_probable": 0.9884,
+    "inputs_that_differ": {
+     "sc": 0.0174,
+     "vsc": 0.0174,
+     "red": 0.0174,
+     "yellow": 0.0174
+    }
+   },
+   "2026:14": {
+    "checked": 181,
+    "log_loss_after": 2.3228,
+    "log_loss_live": 2.3171,
+    "p8_mean_gap": 0.0028,
+    "p3_mean_gap": 0.0014,
+    "p8_moved_over_10_points": 0.0,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 1.0,
+    "same_probable": 0.9945,
+    "inputs_that_differ": {
+     "vsc": 0.0166,
+     "yellow": 0.0055
+    }
+   },
+   "2026:15": {
+    "checked": 160,
+    "log_loss_after": 2.1738,
+    "log_loss_live": 2.1743,
+    "p8_mean_gap": 0.0003,
+    "p3_mean_gap": 0.0003,
+    "p8_moved_over_10_points": 0.0,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 1.0,
+    "same_probable": 1.0,
+    "inputs_that_differ": {
+     "compound": 0.0125,
+     "age": 0.0125,
+     "stops": 0.0125,
+     "just_pitted": 0.0125,
+     "position": 0.0062,
+     "gap_ahead": 0.0062,
+     "sc": 0.0188,
+     "yellow": 0.0312,
+     "field_stopped_3": 0.0062,
+     "race_stint_len": 0.0062,
+     "ahead_since_stop": 0.0125
+    }
+   },
+   "2026:16": {
+    "checked": 187,
+    "log_loss_after": 2.4796,
+    "log_loss_live": 2.5182,
+    "p8_mean_gap": 0.0609,
+    "p3_mean_gap": 0.0329,
+    "p8_moved_over_10_points": 0.2139,
+    "p3_moved_over_10_points": 0.1016,
+    "same_imminent": 0.9679,
+    "same_probable": 0.8663,
+    "inputs_that_differ": {
+     "compound": 0.139,
+     "age": 0.0856,
+     "stops": 0.0321,
+     "just_pitted": 0.0267,
+     "must_change": 0.2781,
+     "vsc": 0.1497,
+     "yellow": 0.0267,
+     "race_stint_len": 0.7861,
+     "ahead_since_stop": 0.0267,
+     "mate_since_stop": 0.0214
+    }
+   },
+   "2026:17": {
+    "checked": 203,
+    "log_loss_after": 2.1464,
+    "log_loss_live": 2.1173,
+    "p8_mean_gap": 0.0193,
+    "p3_mean_gap": 0.0106,
+    "p8_moved_over_10_points": 0.0493,
+    "p3_moved_over_10_points": 0.0049,
+    "same_imminent": 0.9606,
+    "same_probable": 0.9704,
+    "inputs_that_differ": {
+     "compound": 0.1429,
+     "age": 0.0049,
+     "stops": 0.0049,
+     "just_pitted": 0.0049,
+     "must_change": 0.0049,
+     "vsc": 0.0345,
+     "yellow": 0.0049,
+     "race_stint_len": 0.1133,
+     "ahead_since_stop": 0.0099
+    }
+   },
+   "2026:18": {
+    "checked": 190,
+    "log_loss_after": 1.8646,
+    "log_loss_live": 1.874,
+    "p8_mean_gap": 0.0044,
+    "p3_mean_gap": 0.0031,
+    "p8_moved_over_10_points": 0.0158,
+    "p3_moved_over_10_points": 0.0105,
+    "same_imminent": 0.9895,
+    "same_probable": 0.9895,
+    "inputs_that_differ": {
+     "compound": 0.0263,
+     "must_change": 0.0105,
+     "vsc": 0.0316,
+     "yellow": 0.0316,
+     "race_stint_len": 0.0368
+    }
+   },
+   "2026:19": {
+    "checked": 224,
+    "log_loss_after": 2.6188,
+    "log_loss_live": 2.6359,
+    "p8_mean_gap": 0.024,
+    "p3_mean_gap": 0.0126,
+    "p8_moved_over_10_points": 0.067,
+    "p3_moved_over_10_points": 0.0089,
+    "same_imminent": 0.9732,
+    "same_probable": 0.9643,
+    "inputs_that_differ": {
+     "compound": 0.0446,
+     "age": 0.0714,
+     "stops": 0.0625,
+     "just_pitted": 0.0179,
+     "must_change": 0.0491,
+     "sc": 0.0134,
+     "vsc": 0.0179,
+     "red": 0.0134,
+     "yellow": 0.0134,
+     "race_stint_len": 0.2857,
+     "ahead_since_stop": 0.0625,
+     "mate_since_stop": 0.0357
+    }
+   },
+   "2026:2": {
+    "checked": 150,
+    "log_loss_after": 1.6331,
+    "log_loss_live": 1.6319,
+    "p8_mean_gap": 0.0003,
+    "p3_mean_gap": 0.0001,
+    "p8_moved_over_10_points": 0.0,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 1.0,
+    "same_probable": 1.0,
+    "inputs_that_differ": {
+     "position": 0.0067,
+     "running": 0.0067,
+     "gap_ahead": 0.0067
+    }
+   },
+   "2026:20": {
+    "checked": 235,
+    "log_loss_after": 3.4959,
+    "log_loss_live": 3.4463,
+    "p8_mean_gap": 0.0111,
+    "p3_mean_gap": 0.0053,
+    "p8_moved_over_10_points": 0.017,
+    "p3_moved_over_10_points": 0.0043,
+    "same_imminent": 1.0,
+    "same_probable": 0.9872,
+    "inputs_that_differ": {
+     "compound": 0.0255,
+     "age": 0.0383,
+     "stops": 0.0043,
+     "just_pitted": 0.0085,
+     "must_change": 0.017,
+     "race_stint_len": 0.1064,
+     "ahead_since_stop": 0.0043,
+     "mate_since_stop": 0.0298
+    }
+   },
+   "2026:21": {
+    "checked": 161,
+    "log_loss_after": 1.5412,
+    "log_loss_live": 1.5352,
+    "p8_mean_gap": 0.0031,
+    "p3_mean_gap": 0.002,
+    "p8_moved_over_10_points": 0.0,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 0.9938,
+    "same_probable": 1.0,
+    "inputs_that_differ": {
+     "compound": 0.0311,
+     "yellow": 0.0248,
+     "race_stint_len": 0.0373
+    }
+   },
+   "2026:22": {
+    "checked": 185,
+    "log_loss_after": 2.0457,
+    "log_loss_live": 2.0638,
+    "p8_mean_gap": 0.0089,
+    "p3_mean_gap": 0.0041,
+    "p8_moved_over_10_points": 0.0,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 1.0,
+    "same_probable": 0.9892,
+    "inputs_that_differ": {
+     "gap_behind": 0.0054,
+     "vsc": 0.0054,
+     "ahead_since_stop": 0.0486,
+     "mate_since_stop": 0.0216
+    }
+   },
+   "2026:23": {
+    "checked": 189,
+    "log_loss_after": 1.9185,
+    "log_loss_live": 1.8997,
+    "p8_mean_gap": 0.0106,
+    "p3_mean_gap": 0.0066,
+    "p8_moved_over_10_points": 0.0106,
+    "p3_moved_over_10_points": 0.0106,
+    "same_imminent": 0.9894,
+    "same_probable": 0.9894,
+    "inputs_that_differ": {
+     "compound": 0.0265,
+     "age": 0.0212,
+     "stops": 0.0106,
+     "just_pitted": 0.0106,
+     "must_change": 0.0106,
+     "vsc": 0.0106,
+     "yellow": 0.0053,
+     "race_stint_len": 0.2328,
+     "mate_since_stop": 0.0053
+    }
+   },
+   "2026:3": {
+    "checked": 181,
+    "log_loss_after": 1.3276,
+    "log_loss_live": 1.3278,
+    "p8_mean_gap": 0.0001,
+    "p3_mean_gap": 0.0001,
+    "p8_moved_over_10_points": 0.0,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 1.0,
+    "same_probable": 1.0,
+    "inputs_that_differ": {
+     "compound": 0.0055,
+     "age": 0.0055,
+     "stops": 0.011,
+     "just_pitted": 0.0055,
+     "ahead_since_stop": 0.0055,
+     "mate_since_stop": 0.0055
+    }
+   },
+   "2026:4": {
+    "checked": 170,
+    "log_loss_after": 1.698,
+    "log_loss_live": 1.6983,
+    "p8_mean_gap": 0.0008,
+    "p3_mean_gap": 0.0004,
+    "p8_moved_over_10_points": 0.0,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 1.0,
+    "same_probable": 1.0,
+    "inputs_that_differ": {
+     "yellow": 0.0118
+    }
+   },
+   "2026:5": {
+    "checked": 198,
+    "log_loss_after": 2.3003,
+    "log_loss_live": 2.2842,
+    "p8_mean_gap": 0.0213,
+    "p3_mean_gap": 0.0103,
+    "p8_moved_over_10_points": 0.0101,
+    "p3_moved_over_10_points": 0.0051,
+    "same_imminent": 0.9899,
+    "same_probable": 0.9899,
+    "inputs_that_differ": {
+     "vsc": 0.0455
+    }
+   },
+   "2026:6": {
+    "checked": 238,
+    "log_loss_after": 3.904,
+    "log_loss_live": 3.9087,
+    "p8_mean_gap": 0.0022,
+    "p3_mean_gap": 0.0011,
+    "p8_moved_over_10_points": 0.0042,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 1.0,
+    "same_probable": 1.0,
+    "inputs_that_differ": {
+     "compound": 0.0294,
+     "age": 0.0294,
+     "stops": 0.1092,
+     "just_pitted": 0.0294,
+     "sc": 0.0126,
+     "yellow": 0.0042,
+     "field_stopped_3": 0.021,
+     "race_stint_len": 0.1639,
+     "ahead_since_stop": 0.0336,
+     "mate_since_stop": 0.0042
+    }
+   },
+   "2026:7": {
+    "checked": 203,
+    "log_loss_after": 2.3092,
+    "log_loss_live": 2.3397,
+    "p8_mean_gap": 0.0072,
+    "p3_mean_gap": 0.0035,
+    "p8_moved_over_10_points": 0.0197,
+    "p3_moved_over_10_points": 0.0197,
+    "same_imminent": 0.9951,
+    "same_probable": 0.9852,
+    "inputs_that_differ": {
+     "compound": 0.0197,
+     "vsc": 0.0493,
+     "yellow": 0.0099,
+     "race_stint_len": 0.0197
+    }
+   },
+   "2026:8": {
+    "checked": 220,
+    "log_loss_after": 2.0052,
+    "log_loss_live": 1.9956,
+    "p8_mean_gap": 0.0057,
+    "p3_mean_gap": 0.003,
+    "p8_moved_over_10_points": 0.0091,
+    "p3_moved_over_10_points": 0.0091,
+    "same_imminent": 0.9909,
+    "same_probable": 0.9955,
+    "inputs_that_differ": {
+     "vsc": 0.0318
+    }
+   },
+   "2026:9": {
+    "checked": 182,
+    "log_loss_after": 3.2734,
+    "log_loss_live": 3.2796,
+    "p8_mean_gap": 0.002,
+    "p3_mean_gap": 0.0012,
+    "p8_moved_over_10_points": 0.0,
+    "p3_moved_over_10_points": 0.0,
+    "same_imminent": 0.9945,
+    "same_probable": 1.0,
+    "inputs_that_differ": {
+     "vsc": 0.0165,
+     "yellow": 0.0165
+    }
+   }
+  }
+ }
+}

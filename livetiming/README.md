@@ -39,7 +39,8 @@ simulator ──┘                 └─► forecast.py ─┘
 | `forecast.py` | Computes the stop chances after each lap end |
 | `server.py`, `view.py`, `web/` | The page and the tables |
 | `simulator.py`, `sources.py` | Send a past race with the protocol of the F1 server |
-| `measure.py` | Compares live chances with after-race chances |
+| `measure.py`, `results.json` | Compares live chances with after-race chances |
+| `prepare.py`, `export.py` | Make the model folder, and the replay page that needs no server |
 
 `/v1/laps`, `stints`, `pit`, `position`, `intervals`, `race_control`, `weather`, `drivers` and `sessions` use OpenF1's names and filters, for example `/v1/laps?driver_number=4&lap_number>=10`. So the paid OpenF1 access can replace our reader with little work, if the official feed closes.
 
@@ -70,7 +71,19 @@ Checked on 2026-12-29, outside a session:
 
 ## Do the chances lose accuracy when computed live?
 
-RESULTS
+No loss was measured on 2026, and a very small one on the two official recordings. One lap end in six was checked: the race was stopped there, the chances were computed from the messages received so far, and compared with those from the after-race tables. Same models, same laps. Lower log loss is better.
+
+| | Lap ends checked | Log loss, after-race tables | Log loss, live | Mean change of the 8-lap chance | Changes above 10 points |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 23 races of 2026, rebuilt from OpenF1 | 4,395 | 2.272 | 2.271 | 1.0 point | 2.0% |
+| Spain and Austria 2024, official feed | 446 | 1.830 | 1.843 | 0.5 point | 0.9% |
+
+- The two rows cannot be compared: the models learned from 2024, so its scores are flattered. Only the difference inside a row counts.
+- The 2024 recordings are the better test of a real feed, and there are only two. They also lack the weather, replaced by fixed values.
+- Part of the changes in 2026 come from the VSC and red flags that the after-race tables miss, so "after-race" is not the truth there.
+- On the page, a new chance came at most one second after the lap end, in 17 lap ends at real speed.
+
+Details by race are in `results.json`.
 
 ## Limits
 
