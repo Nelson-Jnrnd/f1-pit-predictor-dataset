@@ -2,6 +2,7 @@
 export const TRACK = { sc: 'Safety car', vsc: 'Safety car virtuelle', red: 'Drapeau rouge', yellow: 'Drapeau jaune' };
 export const TYRES = { SOFT: ['S', '#e0322b', 'tendres'], MEDIUM: ['M', '#f2c200', 'médiums'], HARD: ['H', '#ffffff', 'durs'], INTERMEDIATE: ['I', '#35a845', 'intermédiaires'], WET: ['W', '#2f7de0', 'pluie'] };
 export const CUT = { 3: 0.4, 8: 0.5 }; // from this chance on, the bar is solid: same cuts as the race map
+export const likely = (p, laps) => p != null && Math.round(p * 100) >= CUT[laps] * 100; // rounded as shown, so 40 % always looks the same
 export const place = n => n === 1 ? '1er' : `${n}e`;
 export const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
@@ -36,7 +37,7 @@ export function news(before, race, followed, told) {
     }
     if (!who.has(c.num)) continue;
     if (c.out && !was.out) out.push({ num: c.num, text: `${c.code} abandonne` });
-    if (c.p3 >= CUT[3] && !(was.p3 >= CUT[3]) && t.close !== c.stops) {
+    if (likely(c.p3, 3) && !likely(was.p3, 3) && t.close !== c.stops) {
       t.close = c.stops;
       close.push(c);
     }
@@ -47,7 +48,7 @@ export function news(before, race, followed, told) {
 }
 
 // After a jump or a new connection, what is already on screen is not news.
-export const silent = race => Object.fromEntries(race.cars.map(c => [c.num, { close: c.p3 >= CUT[3] ? c.stops : undefined, waiting: false }]));
+export const silent = race => Object.fromEntries(race.cars.map(c => [c.num, { close: likely(c.p3, 3) ? c.stops : undefined, waiting: false }]));
 
 // What happened between two pictures, for someone who comes back to the page.
 export function missed(before, race, followed) {

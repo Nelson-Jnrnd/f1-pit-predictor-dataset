@@ -1,5 +1,5 @@
 // Pieces of the page as HTML text, made from one picture of the race.
-import { CUT, TRACK, TYRES, place, plural } from './alerts.js';
+import { TRACK, TYRES, likely, place, plural } from './alerts.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 export const pct = p => (p < 0.01 ? '<1' : p > 0.99 ? '>99' : Math.round(p * 100)) + ' %';
@@ -13,7 +13,7 @@ function chance(c, horizon) {
   const word = c.out ? 'abandon' : c.pit ? 'au stand' : c['p' + horizon] == null ? '–' : null;
   if (word) return `<span class="chance none"><em>${word}</em></span>`;
   const p = c['p' + horizon];
-  return `<span class="chance${p >= CUT[horizon] ? ' hot' : ''}"><u style="--p:${p}"></u><em>${pct(p)}</em></span>`;
+  return `<span class="chance${likely(p, horizon) ? ' hot' : ''}"><u style="--p:${p}"></u><em>${pct(p)}</em></span>`;
 }
 
 export function row(c, horizon, followed, move) {
@@ -49,7 +49,7 @@ export function map(race, followed) {
     return `<button class="lane${followed.has(c.num) ? ' mine' : ''}" type="button" data-car="${c.num}"><b>${esc(c.code)}</b>
       <span class="line"><span class="past" style="${steps.length ? `background:linear-gradient(90deg,${steps.join()},transparent ${at(past.length)})` : ''}"></span>${next}
       <span class="sets">${strip(c, laps)}</span>${stops.map(l => `<span class="stop" style="left:${at(l)}"></span>`).join('')}</span>
-      <em class="${c.p8 >= CUT[8] ? 'hot' : ''}">${c.pit ? 'stand' : c.p8 == null ? '–' : pct(c.p8)}</em></button>`;
+      <em class="${likely(c.p8, 8) ? 'hot' : ''}">${c.pit ? 'stand' : c.p8 == null ? '–' : pct(c.p8)}</em></button>`;
   }).join('');
   const marks = []; for (let l = 10; l < laps - 3; l += 10) if (Math.abs(l - race.lap) > 4) marks.push(`<span style="left:${at(l)}">${l}</span>`);
   const shade = (race.neutral || []).map(([k, a, b]) => `<span class="neutral ${k}" style="left:${at(a - 1)};width:${Math.max((b ?? race.lap) - a + 1, 1) / laps * 100}%"></span>`).join('');
@@ -78,8 +78,8 @@ export function story(race, all) {
 export function sheet(c, race, followed) {
   const running = race.cars.filter(x => !x.out), i = running.indexOf(c);
   const near = (x, side, between) => x ? `<button type="button" class="near" data-car="${x.num}"><span class="soft">${side}</span><b style="--team:${team(x)}">${esc(x.code)}</b><span class="set">${tyre(x.tyre)}${x.age ?? ''}</span><span class="gap">${esc(gap(between))}</span><em>${x.p3 == null ? '–' : pct(x.p3)}</em></button>` : '';
-  const big = (p, text, cut) => `<div class="big${p >= cut ? ' hot' : ''}"><b>${pct(p)}</b><span>${text}</span></div>`;
-  const chances = c.p3 != null && !c.pit ? `<div class="bigs">${big(c.p3, 'arrêt dans les 3 tours', CUT[3])}${big(c.p8, 'arrêt dans les 8 tours', CUT[8])}${big(c.none, 'plus aucun arrêt', 2)}</div>`
+  const big = (p, text, laps) => `<div class="big${laps && likely(p, laps) ? ' hot' : ''}"><b>${pct(p)}</b><span>${text}</span></div>`;
+  const chances = c.p3 != null && !c.pit ? `<div class="bigs">${big(c.p3, 'arrêt dans les 3 tours', 3)}${big(c.p8, 'arrêt dans les 8 tours', 8)}${big(c.none, 'plus aucun arrêt')}</div>`
     : `<p class="soft">${c.out ? 'Abandon.' : c.pit ? 'Au stand en ce moment.' : race.finished ? 'Course terminée.' : 'Pas encore de prévision pour cette voiture.'}</p>`;
   const t = TYRES[c.tyre], stops = stints(c).slice(1).map(s => s[1] - 1);
   return `<div class="grip"><h2>${c.out ? '' : place(c.pos) + ' '}<b style="--team:${team(c)}">${esc(c.code)}</b> <small>${esc(c.team)}</small></h2>

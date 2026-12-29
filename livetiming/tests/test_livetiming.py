@@ -244,6 +244,18 @@ class Phone(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([(await self.picture(client, d))["lap"] for d in (0, 30, 60, 120)], [12, 11, 10, 10])
         self.assertEqual((await client.get("/live?delay=x")).status, 400)
 
+    async def test_measure_the_delay_of_the_tv(self):
+        """Also right after a late connection, when no line crossing was seen."""
+        start = lap_starts(SPAIN)[40]
+        live = Live("")
+        client = await self.client(live)
+        self.assertIsNone((await (await client.get("/sync")).json())["ago"])
+        snap = snapshot_at(SPAIN, start + 25)
+        for topic in feed.TOPICS:
+            if topic in snap:
+                live.emit(topic, snap[topic], start + 25, True)
+        self.assertAlmostEqual((await (await client.get("/sync")).json())["ago"], 25, delta=1.5)
+
     async def test_a_race_can_be_replayed_afterwards(self):
         with tempfile.TemporaryDirectory() as folder:
             live = Live("", folder)

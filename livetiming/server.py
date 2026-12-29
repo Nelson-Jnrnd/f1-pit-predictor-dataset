@@ -22,7 +22,6 @@ class Live:
         self.connected, self.received = False, None
         self.chances, self.past, self.version, self.done_laps = {}, {}, 0, 0
         self.pictures = deque()  # (monotonic time, picture), oldest first
-        self.line = None         # when the leader last started a lap
         self.saved, self.saved_at = {}, None  # last picture written to the replay of this race
         self.calendar = Calendar(self.folder)
         self.cpu, self.lapped = ThreadPoolExecutor(1), asyncio.Event()
@@ -38,14 +37,11 @@ class Live:
         self.take(topic, data, t, snapshot)
 
     def take(self, topic, data, t, snapshot):
-        lap = self.race.lap
         try:
             self.race.apply(topic, data, t, snapshot)
         except Exception:  # one odd message must not stop a race
             log.exception("message ignored: %s %.200s", topic, data)
         self.version += 1
-        if self.race.lap != lap and not snapshot:
-            self.line = time.monotonic()
         laps = sum(c.done for c in self.race.cars.values())
         if laps != self.done_laps:
             self.done_laps = laps
@@ -56,7 +52,7 @@ class Live:
         if self.journal:
             self.journal.close()
         self.race, self.key, self.chances, self.past, self.done_laps = Race(), key, {}, {}, 0
-        self.line, self.saved, self.saved_at = None, {}, None
+        self.saved, self.saved_at = {}, None
         if not self.folder:
             return
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -162,8 +158,9 @@ class Live:
 
     async def sync(self, request):
         """Seconds since the leader last crossed the line. Asked when it happens on TV, this is the TV's delay."""
-        known = self.line is not None and not self.race.finished
-        return web.json_response(dict(ago=round(time.monotonic() - self.line, 1) if known else None))
+        line = None if self.race.finished else self.race.lap_start()
+        ago = None if line is None else self.race.now - line + time.monotonic() - self.received
+        return web.json_response(dict(ago=ago and round(max(ago, 0.), 1)))
 
     def replays(self):
         """{id: (file, name, date)}: the races we recorded, then the one that comes with the tool."""

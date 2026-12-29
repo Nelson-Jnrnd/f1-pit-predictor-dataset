@@ -274,6 +274,11 @@ class Race:
         done = max((c.done for c in self.cars.values()), default=0)
         return min(done + 1, self.total_laps or done + 1) if self.started else 0
 
+    def lap_start(self):
+        """When the leader began the lap it is running. None before the start."""
+        ends = [c.laps[self.lap - 1]["t1"] for c in self.cars.values() if self.lap - 1 in c.laps]
+        return min(ends, default=self.started)
+
     def line(self, num):
         return ((self.raw.get("TimingData") or {}).get("Lines") or {}).get(str(num)) or {}
 

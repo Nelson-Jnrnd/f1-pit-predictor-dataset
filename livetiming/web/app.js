@@ -14,7 +14,7 @@ const keep = () => { try { localStorage.setItem('live', JSON.stringify({ ...mine
 
 let race = null, cars = {}, before = null, told = {}, moves = {};
 let mode = 'wait', tab = 'course', opened = null, player = null;
-let source = null, heard = 0, linked = false, away = null, install = null;
+let source = null, heard = 0, linked = false, away = null, install = null, said = '';
 
 function show(name) {
   mode = name;
@@ -110,7 +110,7 @@ function reglages() {
     <p>Les données arrivent souvent avant l'image. L'app peut attendre ta télé, pour ne rien te gâcher.</p>
     <div class="delay"><button type="button" data-add="-5">−5</button><button type="button" data-add="-1">−1</button><b>${mine.delay} s</b><button type="button" data-add="1">+1</button><button type="button" data-add="5">+5</button></div>
     <button type="button" class="main" id="sync">Le premier passe la ligne sur ma télé</button>
-    <p class="soft" id="synced" role="status">Appuie à cet instant : l'app calcule le retard toute seule. Valable jusqu'à un tour de retard.</p>`}
+    <p class="soft" id="synced" role="status">${said || 'Appuie à cet instant : l\'app calcule le retard toute seule. Valable jusqu\'à un tour de retard.'}</p>`}
     <h2>Pilotes suivis</h2>
     <p>${names.length ? names.join(', ') + '.' : 'Personne pour l\'instant : les alertes portent sur les 3 premiers.'} Touche une voiture puis « Suivre ».</p>
     <h2>Pendant la course</h2>
@@ -279,7 +279,7 @@ $('sheet').onclick = e => {
   if (b?.dataset.car) open(b.dataset.car);
 };
 $('sheet').onclose = () => { opened = null; };
-const delay = (s, text) => { mine.delay = Math.max(0, Math.min(120, Math.round(s))); keep(); draw(); if (text) $('synced').textContent = text; live(); };
+const delay = (s, text = '') => { said = text; mine.delay = Math.max(0, Math.min(120, Math.round(s))); keep(); draw(); live(); };
 $('v-reglages').onclick = async e => {
   const b = e.target.closest('button');
   if (b?.dataset.add) delay(mine.delay + +b.dataset.add);
@@ -287,7 +287,7 @@ $('v-reglages').onclick = async e => {
   if (b?.id === 'install') install.prompt();
   if (b?.id === 'sync') {
     const { ago } = await fetch('sync').then(r => r.json()).catch(() => ({}));
-    if (ago == null) $('synced').textContent = 'Pas de passage sur la ligne pour l\'instant. Réessaie en course.';
+    if (ago == null) { said = 'Aucune course en cours. Réessaie après le départ.'; draw(); }
     else delay(ago, `Réglé : ta télé a ${Math.round(ago)} s de retard. L'app attend maintenant autant.`);
   }
 };
