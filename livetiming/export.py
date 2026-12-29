@@ -1,0 +1,43 @@
+"""Write a replay as plain files: the same page, fed by a list of changes instead of a server.
+
+Every picture in it was computed from the messages received up to that moment, as the live server does.
+"""
+import json, shutil
+from pathlib import Path
+from . import view
+from .race import Race
+from .server import WEB
+
+EVERY = 4.  # seconds of race between two pictures
+
+
+def pictures(events, forecaster):
+    race, chances, last, laps = Race(), {}, None, 0
+    begin = next(t for t, topic, d in events if topic == "SessionStatus" and d.get("Status") == "Started") - 60
+    for t, topic, d in events:
+        if t >= begin and (last is None or t - last >= EVERY):
+            last, done = t, sum(c.done for c in race.cars.values())
+            if forecaster and done != laps:
+                laps, table = done, forecaster.table(race)
+                chances = forecaster.from_table(table) if table is not None else {}
+            # Through JSON, so that a comparison sees what the page would see.
+            yield t - begin, json.loads(json.dumps(view.build(race, chances, forecaster is not None)))
+            if race.finished:
+                return
+        race.apply(topic, d, t)
+
+
+def export(events, forecaster, out):
+    out, old, frames = Path(out), {}, []
+    for t, new in pictures(events, forecaster):
+        diff = view.changes(old, new)
+        old = new
+        if set(diff) - {"time"}:
+            frames.append([round(t), diff])
+    out.mkdir(parents=True, exist_ok=True)
+    for p in WEB.iterdir():
+        shutil.copy(p, out)
+    page = (WEB / "index.html").read_text().replace("<body>", '<body data-replay="replay.json">')
+    (out / "index.html").write_text(page)
+    (out / "replay.json").write_text(json.dumps(frames, separators=(",", ":"), ensure_ascii=False))
+    print(f"{len(frames)} pictures, {(out / 'replay.json').stat().st_size / 1e6:.1f} MB")

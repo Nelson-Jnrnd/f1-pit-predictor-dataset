@@ -1,0 +1,2 @@
+# The live timing itself needs only this.
+aiohttp==3.14.5
