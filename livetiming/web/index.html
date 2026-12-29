@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Live timing F1</title>
+<meta name="claude:search" content="Live timing F1 pour téléphone. Une ligne par voiture : position, pneu et son âge, écart, et chance de s'arrêter dans les 3 ou 8 prochains tours. On touche une voiture pour voir ses pneus depuis le départ. Rejoue une vraie course ou suit le direct.">
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css"></head>
+<body>
+<header>
+  <div class="top"><h1 id="name">Live timing</h1><b id="lap"></b></div>
+  <p id="state" role="status">Connexion…</p>
+  <p id="track" role="status" hidden></p>
+  <div class="heads"><span>Voiture</span><span>Pneu</span><span>Écart</span>
+    <div class="seg" role="group" aria-label="Chance d'arrêt dans les"><button id="h3" type="button">3 tours</button><button id="h8" type="button">8 tours</button></div></div>
+</header>
+<main>
+  <ol id="cars"></ol>
+  <p id="about" class="soft"></p>
+  <section id="control" hidden><h2>Direction de course</h2><ul id="messages"></ul></section>
+</main>
+<div id="player" hidden>
+  <button id="play" type="button" aria-label="Lancer">▶</button>
+  <input id="seek" type="range" min="0" value="0" aria-label="Moment de la course">
+  <button id="speed" type="button" aria-label="Vitesse">×1</button>
+</div>
+<script src="app.js"></script>
+</body></html>
