@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carte de course F1</title>
+<meta name="claude:search" content="Carte de stratégie F1 qui rejoue les courses de 2024 à 2026. Une ligne par voiture montre ses pneus, ses arrêts et sa chance de s'arrêter dans les 3 et 8 prochains tours. On choisit une ou plusieurs voitures pour comparer leurs prévisions et leurs écarts en secondes, et estimer un undercut ou un overcut.">
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css"></head>
+<body>
+<header>
+  <h1>Carte de course</h1>
+  <div class="ctl">
+    <label>Course<select id="race"><option>Chargement…</option></select></label>
+    <div><span id="hl">Chance d'arrêt dans les</span><div class="seg" role="group" aria-labelledby="hl"><button id="h3" type="button">3 tours</button><button id="h8" type="button">8 tours</button></div></div>
+  </div>
+</header>
+<p id="alert" role="status" hidden></p>
+<main>
+  <div id="left">
+    <div id="pick">
+      <div id="chips"></div>
+      <select id="add" aria-label="Ajouter une voiture"></select>
+      <button id="only" type="button" aria-pressed="false">Isoler ces voitures</button>
+      <button id="truth" type="button" aria-pressed="false">Voir les vrais arrêts</button>
+    </div>
+    <div id="view"><p class="wait">Chargement de la course…</p></div>
+  </div>
+  <section id="panel"></section>
+</main>
+<footer><h2>À savoir avant de s'y fier</h2><ul id="limits"></ul><details id="seen"></details></footer>
+<div id="player">
+  <button id="play" type="button" aria-label="Lancer la lecture">▶</button>
+  <button id="prev" type="button" aria-label="Tour précédent">−</button>
+  <input id="lap" type="range" min="1" value="1" aria-label="Tour">
+  <button id="next" type="button" aria-label="Tour suivant">+</button>
+  <output id="lapn" for="lap"></output>
+</div>
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script src="compare.js"></script>
+<script src="app.js"></script>
+</body></html>
