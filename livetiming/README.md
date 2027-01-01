@@ -79,7 +79,7 @@ simulator ──┘                 └─► forecast.py ─┘
 GPS needs a paid F1 account. The free feed says when each car passes each of the 20 to 30 timing points of a lap. Between two points, the app moves the car at the pace of its last lap.
 
 - The place of the points in the lap is learned from the race itself, from lap 3 or 4. Until then they are spread evenly in each sector.
-- The outlines come from the GPS of past races, published by OpenF1. To draw a circuit: `python -m livetiming.tracks SESSION_KEY` (needs numpy).
+- The outlines come from the GPS of past races, published by OpenF1. To draw a circuit: `python -m livetiming.tracks SESSION_KEY` (needs numpy). Add older sessions after a `+` to check the start line: in 26 circuits, only Austria 2026 was wrong, by 170 m, and it is corrected.
 - **Portimão and Istanbul have no outline**, since OpenF1 starts in 2023. The app shows a plain ring there. Run the command with the first practice session to get the real shape.
 - Checked against real GPS on Spain 2024, pits excluded, from lap 4: half of the cars within 10 m and 90% within 30 m, with an outline of the same year. With the 2026 outline, drawn by cars that gain and lose their time in other places, 25 m and 60 m. The order of the cars comes from the tower, never from the map.
 - Not measured under a safety car, nor in the pits. In races rebuilt from OpenF1, cars pass the points evenly between real sector times.
