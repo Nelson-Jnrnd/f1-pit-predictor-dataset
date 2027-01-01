@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Live timing F1</title>
-<meta name="claude:search" content="Live timing F1 pour téléphone. Une ligne par voiture : position, pneu et son âge, écart, chance de s'arrêter dans les 3 ou 8 prochains tours. Carte de course, fil des arrêts, pilotes suivis et alertes. Rejoue une vraie course ou suit le direct.">
+<meta name="claude:search" content="Live timing F1 pour téléphone. Classement complet avec pneus et écarts, carte du circuit avec les voitures, et pour chaque pilote sa place s'il s'arrêtait maintenant et ses chances d'arrêt. Fil des arrêts, pilotes suivis et alertes. Rejoue une vraie course ou suit le direct.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Live F1">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#151517" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b0c10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="app.css"></head>
@@ -27,13 +27,12 @@
   </header>
   <main>
     <section id="v-course">
-      <div id="tip" class="note" hidden><p>Le pourcentage est la chance que la voiture s'arrête d'ici 3 ou 8 tours. <b>Barre foncée : arrêt probable.</b> Touche une voiture pour ouvrir sa fiche.</p><button type="button">Compris</button></div>
-      <div id="away" class="note" hidden></div>
-      <div class="heads"><span>Voiture</span><span>Pneu</span><span>Écart</span>
-        <div id="within"><small>Arrêt d'ici</small><div class="seg" role="group" aria-label="Chance d'arrêt d'ici"><button id="h3" type="button">3 tours</button><button id="h8" type="button">8 tours</button></div></div><span id="ends" hidden>Arrêts</span></div>
-      <ol id="cars"></ol>
-      <p id="about" class="soft"></p></section>
-    <section id="v-carte" hidden><div id="map"></div></section>
+      <div id="left"><div id="tower" role="group" aria-label="Classement"></div></div>
+      <div id="right"><div id="mapbox"><canvas id="map" role="img" aria-label="Carte du circuit avec les voitures. Le classement dit la même chose en texte."></canvas><small id="ring" hidden>Tracé pas encore disponible : les voitures sont placées sur un cercle.</small></div>
+        <div id="card"></div></div>
+      <div id="tip" class="note" hidden><p>Touche une voiture, dans le classement ou sur la carte. Le <b class="hot">rond rose</b> montre où elle ressortirait si elle s'arrêtait maintenant. Un <b class="hot">trait rose</b> dans le classement : arrêt probable dans les 3 tours.</p><button type="button">Compris</button></div>
+      <div id="away" class="note" hidden></div></section>
+    <section id="v-arrets" hidden><div id="stops"></div></section>
     <section id="v-fil" hidden><div class="seg" role="group" aria-label="Contenu du fil"><button id="f0" type="button">L'essentiel</button><button id="f1" type="button">Avec la direction de course</button></div><ul id="feed"></ul></section>
     <section id="v-reglages" hidden></section>
   </main>

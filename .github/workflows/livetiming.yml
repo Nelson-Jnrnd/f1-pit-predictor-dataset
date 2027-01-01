@@ -15,7 +15,7 @@ jobs:
           python-version: '3.13'
       - run: pip install -r livetiming/requirements.txt
       - run: python -m unittest livetiming.tests.test_livetiming
-      - run: node --test livetiming/tests/alerts.test.mjs
+      - run: node --test livetiming/tests/*.test.mjs
   image:
     runs-on: ubuntu-latest
     steps:

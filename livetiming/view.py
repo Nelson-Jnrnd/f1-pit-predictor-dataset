@@ -1,5 +1,6 @@
 """What leaves the server: the picture for the phone, and tables with OpenF1's names."""
-from .race import OPEN, iso, number
+from . import tracks
+from .race import OPEN, iso, number, seconds
 
 
 def remember(past, chances):
@@ -29,9 +30,20 @@ def neutral(race):
                    for k in ("sc", "vsc", "red") for a, b in p[k] if race.started and b > race.started), key=lambda x: x[3])
 
 
+def place(race):
+    """What the phone needs to put the cars on the circuit."""
+    name, passes = tracks.circuit(race.info), race.passes
+    size = passes.size
+    if not race.started or not all(size):  # the whole lap may not have been seen yet
+        size = [max(a, b) for a, b in zip(size, (tracks.track(name) or {}).get("counts") or size)]
+    points = (passes.learned or tracks.points(name, size)) if all(size) else []
+    return dict(circuit=name if tracks.track(name) else None, points=points, loss=tracks.loss(name), start=iso(race.started)), size
+
+
 def build(race, chances, forecast=True, past=None):
     """Everything the phone shows, in one object."""
     drivers, cars = race.raw.get("DriverList") or {}, []
+    where, size = place(race)
     for num in {int(k) for k in drivers if k.isdigit()} | set(race.cars):
         d, c, line = drivers.get(str(num)) or {}, race.car(num), race.line(num)
         out = bool(line.get("Retired")) or bool(line.get("KnockedOut"))
@@ -44,6 +56,15 @@ def build(race, chances, forecast=True, past=None):
                    sets=[[race.tyres(c, 1)[0], 1]] + [tyre_set(race, c, v) for v in race.stops(c)])
         if past and num in past:
             car["past"] = past[num][:c.done]
+        # The latest timing point passed: [second of race, place in `points`]. And the last lap, which gives the pace.
+        at, last = race.passes.last.get(num), c.laps[c.done]["lap_time"] if c.laps else None
+        if at and race.started and where["points"]:
+            car["at"] = [round(at[0] - race.started, 1), race.passes.index(*at[1:], size)]
+        if last:
+            car["last"] = round(last, 3)
+        best = seconds((line.get("BestLapTime") or {}).get("Value")) if race.info.get("Name") not in ("Race", "Sprint") else None
+        if best:
+            car["best"] = best
         p = chances.get(num)
         if p and not out and not race.finished and c.done - p["lap"] <= 1:
             car |= dict(p3=p["p3"], p8=p["p8"], none=p["none"])
@@ -55,7 +76,7 @@ def build(race, chances, forecast=True, past=None):
     return dict(key=race.info.get("Key"), name=(race.info.get("Meeting") or {}).get("Name"), session=race.info.get("Name"), date=(race.info.get("StartDate") or "")[:10],
                 lap=race.lap, laps=race.total_laps, started=race.started is not None, finished=race.finished, track=race.track(), neutral=neutral(race), time=iso(race.now),
                 forecast=forecast and race.info.get("Name") == "Race",
-                rain=bool(w[1]) if w else None, track_temp=w[2] if w else None, cars=cars,
+                rain=bool(w[1]) if w else None, track_temp=w[2] if w else None, cars=cars, **where,
                 messages=[dict(t=iso(m["t"]), text=m.get("Message"), flag=m.get("Flag"), lap=m.get("Lap")) for m in reversed(rc)])
 
 

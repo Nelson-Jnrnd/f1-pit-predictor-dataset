@@ -39,7 +39,11 @@ def export(events, forecaster, out):
             frames.append([round(t), diff])
     out.mkdir(parents=True, exist_ok=True)
     for p in WEB.iterdir():
-        shutil.copy(p, out)
+        if p.is_file():
+            shutil.copy(p, out)
+    if old.get("circuit"):
+        (out / "circuits").mkdir(exist_ok=True)
+        shutil.copy(WEB / "circuits" / f"{old['circuit']}.json", out / "circuits")
     page = (WEB / "index.html").read_text().replace("<body>", '<body data-replay="replay.json">').replace('<link rel="manifest" href="manifest.webmanifest">\n', '')
     (out / "index.html").write_text(page)
     (out / "replay.json").write_text(json.dumps(frames, separators=(",", ":"), ensure_ascii=False))

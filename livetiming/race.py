@@ -5,6 +5,7 @@ whatever the object says at time t comes from messages sent at t or before.
 """
 import re
 from datetime import datetime, timezone
+from .passes import Passes
 
 DRY, WET = ("SOFT", "MEDIUM", "HARD"), ("INTERMEDIATE", "WET")
 SAME_TYRE_WAIT = 60.  # seconds after the pit exit without new tyres before a visit stops counting as a stop
@@ -101,6 +102,7 @@ class Race:
         self.weather = []    # (t, rain, track_temp, raw)
         self.positions, self.intervals = [], []
         self._last = {}
+        self.passes = Passes()
 
     # ---- input
 
@@ -137,6 +139,7 @@ class Race:
 
     def _start(self, t, late=False):
         self.started = t
+        self.passes.start()
         for c in self.cars.values():
             c.visits = []
             # Tyres can be swapped on the grid: the race starts on the last set announced. A set
@@ -159,6 +162,8 @@ class Race:
                 c.laps[c.done]["lap_time"] = seconds(value)
             if "InPit" in x and snapshot:  # the laps come first here: they say on which lap the car is
                 self._pit(c, bool(x["InPit"]), t)
+            if "Sectors" in x:
+                self.passes.take(num, x["Sectors"], t, snapshot)
             self._history(num, x, t)
 
     def _pit(self, c, inside, t):
@@ -189,6 +194,9 @@ class Race:
             t0 = c.laps[n - 1]["t1"] if n - 1 in c.laps else self.started
             known = n - 1 == 0 or not c.laps[n - 1]["estimated"]
             c.laps[n] = dict(t0=t0, t1=t, lap_time=t - self.started if n == 1 and known else None, estimated=False)
+            # The first lap starts from the grid, and a stop changes the lap before it and the lap after.
+            stopped = c.in_pit or any(v["lap"] in (n, n - 1) for v in c.visits)
+            self.passes.lap(c.num, t0, t, n > 1 and known and not stopped)
 
     def _estimate(self, c, missed, t0, t):
         """Date missed laps with the leader's lap times, which the feed keeps, plus this car's gap."""

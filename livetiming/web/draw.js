@@ -3,31 +3,10 @@ import { TRACK, TYRES, blind, likely, place, plural } from './alerts.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 export const pct = p => (p < 0.01 ? '<1' : p > 0.99 ? '>99' : Math.round(p * 100)) + ' %';
-const team = c => /^[0-9a-f]{6}$/i.test(c.color) ? '#' + c.color : '#888';
-const tyre = name => { const t = TYRES[name]; return t ? `<span class="tyre" style="--t:${t[1]}">${t[0]}</span>` : '<span class="tyre">?</span>'; };
-const units = g => g.replace(/\d+\.\d+/, x => (+x).toFixed(1)).replace('.', ',').replace(/(\d+) ?L(AP)?S?$/i, (_, n) => plural(+n, 'tour'));
-export const gap = c => c.pos === 1 || /^LAP/i.test(c.gap) ? 'leader' : units(c.ahead || c.gap || '–');
-
-function chance(c, horizon, hide) {
-  if (!horizon && !c.out) return `<span class="chance none"><em>${c.stops ? plural(c.stops, 'arrêt') : 'aucun'}</em></span>`;
-  const word = c.out ? 'abandon' : c.pit ? 'au stand' : c['p' + horizon] == null ? '–' : hide ? '?' : null;
-  if (word) return `<span class="chance none"><em>${word}</em></span>`;
-  const p = c['p' + horizon];
-  return `<span class="chance${likely(p, horizon) ? ' hot' : ''}"><u style="--p:${p}"></u><em>${pct(p)}</em></span>`;
-}
-
-// The same row in words, for a screen reader.
-export function spoken(c, horizon, hide) {
-  const t = TYRES[c.tyre], p = c['p' + horizon];
-  return [c.pos && !c.out && place(c.pos), c.code, c.out ? 'abandon' : c.pit ? 'au stand' : '', t && `pneus ${t[2]}, ${plural(c.age ?? 0, 'tour')}`,
-    !c.out && (c.pos === 1 ? 'en tête' : `écart ${gap(c)}`), horizon && !hide && !c.out && !c.pit && p != null && `${pct(p)} de chances d'arrêt d'ici ${horizon} tours`].filter(Boolean).join(', ');
-}
-
-export function row(c, horizon, followed, move, hide) {
-  const arrow = move ? `<small aria-label="${move > 0 ? 'gagne' : 'perd'} des places">${move > 0 ? '▲' : '▼'}</small>` : '';
-  return `<span class="car"><i>${c.out ? '' : c.pos ?? ''}</i><b style="--team:${team(c)}">${esc(c.code)}</b>${followed ? '<s aria-label="suivi">★</s>' : arrow}</span>
-    <span class="set">${tyre(c.tyre)}${c.age ?? ''}</span><span class="gap">${c.out ? '' : esc(gap(c))}</span>${chance(c, horizon, hide)}`;
-}
+export const team = c => /^[0-9a-f]{6}$/i.test(c.color) ? '#' + c.color : '#888';
+export const tyre = name => { const t = TYRES[name]; return t ? `<span class="tyre" style="--t:${t[1]}">${t[0]}</span>` : '<span class="tyre">?</span>'; };
+export const units = g => g.replace(/\d+\.\d+/, x => (+x).toFixed(1)).replace('.', ',').replace(/(\d+) ?L(AP)?S?$/i, (_, n) => plural(+n, 'tour'));
+const gap = c => c.pos === 1 || /^LAP/i.test(c.gap) ? 'leader' : units(c.ahead || '–');
 
 const stints = c => c.sets.filter(s => s[1] <= Math.max(c.lap, 1));
 
@@ -39,9 +18,9 @@ function strip(c, laps) {
   }).join('');
 }
 
-// ---- the race map: laps from left to right, one line per car
+// ---- the stops: laps from left to right, one line per car
 
-export function map(race, followed) {
+export function stops(race, followed) {
   const hide = blind(race);
   const laps = race.laps || Math.max(race.lap, 1), at = lap => `${lap / laps * 100}%`, now = Math.max(race.lap - 1, 0);
   const pink = v => `color-mix(in srgb,var(--hot) ${Math.round(v)}%,transparent)`;

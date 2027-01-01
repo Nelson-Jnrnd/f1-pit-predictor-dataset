@@ -4,7 +4,7 @@ from datetime import datetime
 from pathlib import Path
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
-from livetiming import feed, sources, view
+from livetiming import feed, sources, tracks, view
 from livetiming.calendar import Calendar
 from livetiming.export import pictures
 from livetiming.race import Race, gap_value, merge, seconds, when
@@ -153,6 +153,33 @@ class RealRaces(unittest.TestCase):
             self.assertEqual({c["num"]: c for c in new["cars"]}, cars)
             old, n = new, n + 1
         self.assertGreater(n, 100)
+
+
+class Places(unittest.TestCase):
+    def test_timing_points_are_learned_from_the_race(self):
+        race = play(SPAIN, lap_starts(SPAIN)[12])
+        picture = view.build(race, {})
+        # Measured against the real lap times of OpenF1, for the sectors of that race.
+        self.assertEqual(21, len(picture["points"]))
+        self.assertAlmostEqual(.291, picture["points"][6], delta=.01)
+        self.assertAlmostEqual(.694, picture["points"][14], delta=.01)
+        self.assertEqual("catalunya", picture["circuit"])
+        moving = [c for c in picture["cars"] if not c["out"]]
+        self.assertTrue(all(0 <= race.now - race.started - c["at"][0] < 30 for c in moving))
+
+    def test_another_colour_for_an_earlier_point_does_not_move_the_car(self):
+        race = play(SPAIN, lap_starts(SPAIN)[12])
+        num, (t, i, j) = next((n, x) for n, x in race.passes.last.items() if x[1] == 1 and x[2] > 1)
+        race.apply("TimingData", dict(Lines={str(num): dict(Sectors={"1": dict(Segments={str(j - 1): dict(Status=2051)})})}), t + 1)
+        self.assertEqual((t, i, j), race.passes.last[num])
+
+    def test_every_race_of_the_calendar_has_its_track_or_says_so(self):
+        names = {x["name"] for x in json.loads((Path(tracks.__file__).parent / "calendar.json").read_text())}
+        missing = {n for n in names if not tracks.track(tracks.circuit(dict(Meeting=dict(Name=n, Circuit=dict(Key=153 if n == "Spanish Grand Prix" else None)))))}
+        self.assertEqual({"Portuguese Grand Prix", "Turkish Grand Prix"}, missing)  # no GPS before 2027
+        for path in tracks.FOLDER.glob("*.json"):
+            x = tracks.track(path.stem)
+            self.assertTrue(len(x["line"]) == tracks.POINTS and 3000 < x["length"] < 7200 and 0 < x["sectors"][0] < x["sectors"][1] < 1, path.stem)
 
 
 class Chain(unittest.IsolatedAsyncioTestCase):

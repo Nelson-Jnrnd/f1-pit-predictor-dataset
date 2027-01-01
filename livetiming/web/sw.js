@@ -1,5 +1,5 @@
 // The page opens even without network, and then says so. Race data is never kept here.
-const SHELL = ['./', 'app.js', 'draw.js', 'alerts.js', 'app.css', 'titillium-400.woff2', 'titillium-600.woff2', 'titillium-700.woff2'];
+const SHELL = ['./', 'app.js', 'draw.js', 'field.js', 'tele.js', 'alerts.js', 'app.css', 'titillium-400.woff2', 'titillium-600.woff2', 'titillium-700.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open('shell').then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

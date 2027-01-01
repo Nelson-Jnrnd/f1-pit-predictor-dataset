@@ -1,18 +1,21 @@
 // The page: where the pictures come from, what the phone remembers, and what is on screen.
 import { TRACK, blind, missed, news, remember, silent } from './alerts.js';
-import { esc, map, row, sheet, spoken, story } from './draw.js';
+import { esc, sheet, stops, story } from './draw.js';
+import { Field, RING } from './field.js';
+import { Tower, TrackMap, card } from './tele.js';
 
 const $ = id => document.getElementById(id);
 const FILE = document.body.dataset.replay;            // a replay page that needs no server
-const TABS = [['course', 'Course', 'M4 6h16M4 12h16M4 18h16'], ['carte', 'Carte', 'M3 7h10M3 12h16M3 17h7M16 4v16'], ['fil', 'Fil', 'M12 4v16M12 7h7M12 13h5M12 7a1 1 0 1 0 0-.1'], ['reglages', 'Réglages', 'M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4']];
+const TABS = [['course', 'Course', 'M4 6h16M4 12h16M4 18h16'], ['arrets', 'Arrêts', 'M3 7h10M3 12h16M3 17h7M16 4v16'], ['fil', 'Fil', 'M12 4v16M12 7h7M12 13h5M12 7a1 1 0 1 0 0-.1'], ['reglages', 'Réglages', 'M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4']];
 const ALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, APPLE = /iPhone|iPad/.test(navigator.userAgent);
 
 // ---- what this phone remembers
 const save = JSON.parse((() => { try { return localStorage.getItem('live'); } catch { } })() || '{}');
-const mine = { horizon: 3, delay: 0, awake: true, alerts: true, ...save, followed: new Set(save.followed) };
+const mine = { delay: 0, awake: true, alerts: true, ...save, followed: new Set(save.followed) };
 const keep = () => { try { localStorage.setItem('live', JSON.stringify({ ...mine, followed: [...mine.followed] })); } catch { } };
 
-let race = null, cars = {}, before = null, told = {}, moves = {};
+let race = null, cars = {}, before = null, told = {};
+const field = new Field(), tower = new Tower($('tower')), track = new TrackMap($('map')), outlines = {};
 let mode = 'wait', tab = 'course', opened = null, player = null;
 let soon = 0, stay = false, touched = null;
 let source = null, heard = 0, linked = false, away = null, install = null, said = '';
@@ -33,25 +36,36 @@ function take({ cars: moved = {}, ...rest }) {
   Object.assign(race, rest);
   for (const [n, c] of Object.entries(moved)) cars[n] = { ...cars[n], ...c };
   race.cars = Object.values(cars).sort((a, b) => a.out - b.out || (a.pos ?? 99) - (b.pos ?? 99));
+  field.take(race);
 }
 
-// Compare with the previous picture: alerts, and arrows for the places won or lost during the last lap.
+// The second of the race shown by this picture. It is the clock of the map.
+const second = ({ time, start } = race) => start ? (new Date(time) - new Date(start)) / 1000 : 0;
+
+// The outline of the circuit, asked once. Without it the cars run on a ring.
+function outline() {
+  const id = race.circuit;
+  if (id && !(id in outlines)) {
+    outlines[id] = null;
+    fetch(`circuits/${id}.json`).then(r => r.ok ? r.json() : null).then(x => { outlines[id] = x; if (race) { outline(); draw(); } }).catch(() => { setTimeout(() => delete outlines[id], 5000); });
+  }
+  field.track = outlines[id] || RING;
+  $('ring').hidden = !race.cars.length || !!id;
+}
+
+// Compare with the previous picture, for the alerts.
 function compare(quiet) {
   if (before && !quiet && mode === 'race') {
     if (mine.alerts) news(before, race, mine.followed, told).forEach(toast);
-    for (const c of race.cars) {
-      const was = before.cars[c.num]?.pos;
-      if (was && c.pos && was !== c.pos) moves[c.num] = { way: Math.sign(was - c.pos), until: race.lap + 1 };
-    }
   }
-  if (quiet) { told = silent(race); moves = {}; }
+  if (quiet) told = silent(race);
   before = remember(race);
 }
 
 function toast({ text, num, strong }) {
   const el = document.createElement('button');
   el.type = 'button'; el.textContent = text; el.className = strong ? 'strong' : '';
-  el.onclick = () => { el.remove(); if (num) open(num); };
+  el.onclick = () => { el.remove(); if (num) pick(num); };
   $('toasts').append(el);
   while ($('toasts').children.length > 2) $('toasts').firstChild.remove();
   setTimeout(() => el.remove(), 8000);
@@ -81,7 +95,7 @@ function draw() {
   if (status) $('name').textContent = status + (blind(race) ? ', chances cachées' : '');
   document.querySelector('header').className = status ? race.track : '';
   state();
-  ({ course, carte, fil, reglages })[tab]();
+  ({ course, arrets, fil, reglages })[tab]();
   if (opened) drawSheet();
 }
 
@@ -94,27 +108,32 @@ function state() {
   $('state').setAttribute('aria-label', `${text}. Régler le décalage avec la télé`);
 }
 
+// The car shown next to the tower: the one touched last, else a followed one, else the leader.
+const chosen = () => (cars[mine.car] || race.cars.find(c => mine.followed.has(c.num)) || race.cars[0])?.num;
 function course() {
-  for (const h of [3, 8]) $('h' + h).setAttribute('aria-pressed', h === mine.horizon);
-  // Rows are kept and moved, never rebuilt: a finger already on a row still opens the right car.
-  const list = $('cars'), hide = blind(race), horizon = race.finished ? 0 : mine.horizon;
-  $('tip').hidden = !!mine.read;
-  race.cars.forEach((c, i) => {
-    let el = list.querySelector(`:scope>[data-car="${c.num}"]`);
-    if (!el) { el = document.createElement('li'); el.dataset.car = c.num; el.innerHTML = '<button type="button" class="row"></button>'; }
-    if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null);
-    const move = moves[c.num]?.until > race.lap ? moves[c.num].way : 0;
-    put(el.firstChild, row(c, horizon, mine.followed.has(c.num), move, hide));
-    el.firstChild.setAttribute('aria-label', spoken(c, horizon, hide));
-    el.className = (c.out ? 'out' : '') + (mine.followed.has(c.num) ? ' mine' : '');
-  });
-  while (list.children.length > race.cars.length) list.lastChild.remove();
-  $('ends').hidden = !race.finished; $('within').hidden = race.finished;
-  $('about').textContent = race.finished ? '' : race.forecast
-    ? 'Barre foncée : au moins 40 % dans les 3 tours, ou 50 % dans les 8. En 2026, ces alertes étaient justes 40 % et 58 % du temps. L\'écart est celui avec la voiture de devant.'
-    : 'Pas de chances d\'arrêt pour cette séance.';
+  const n = chosen();
+  outline();
+  $('tip').hidden = !!mine.read || !$('away').hidden;
+  tower.draw(race, n, mine.followed);
+  put($('card'), card(n, field, mine.followed));
+  track.draw(field, n);
 }
-const carte = () => put($('map'), race.started ? map(race, mine.followed) : '<p class="soft">La carte se remplit à partir du premier tour.</p>');
+function pick(num) { mine.car = +num; keep(); tab === 'course' ? draw() : go('course'); }
+
+// Between two pictures, only the map moves. Fifteen times a second is smooth at this size, and easy on the battery.
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+let drawn = 0;
+requestAnimationFrame(function step(now) {
+  requestAnimationFrame(step);
+  if (now - drawn < (calm.matches ? 990 : 62)) return;
+  const dt = Math.min((now - drawn) / 1000, 1.1); drawn = now;
+  if (mode !== 'race' || !race) return;
+  field.tick(dt);
+  if (tab === 'course') track.draw(field, chosen(), dt * Math.max(1, field.rate / 2));
+});
+addEventListener('resize', () => draw());
+
+const arrets = () => put($('stops'), race.started ? stops(race, mine.followed) + (race.forecast ? '<p class="soft">En rose vif à droite : au moins 50 % dans les 8 tours. En 2026, ces alertes étaient justes 58 % du temps.</p>' : '<p class="soft">Pas de chances d\'arrêt pour cette séance.</p>') : '<p class="soft">Cette page se remplit à partir du premier tour.</p>');
 const fil = () => { $('f0').setAttribute('aria-pressed', !mine.all); $('f1').setAttribute('aria-pressed', !!mine.all); put($('feed'), story(race, mine.all)); };
 
 function reglages() {
@@ -126,14 +145,14 @@ function reglages() {
     <button type="button" class="main" id="sync">Le premier passe la ligne sur ma télé</button>
     <p class="soft" id="synced" role="status">${said || 'Appuie à cet instant : l\'app calcule le retard toute seule. Valable jusqu\'à un tour de retard.'}</p>`}
     <h2>Pilotes suivis</h2>
-    <p>${names.length ? names.join(', ') + '.' : 'Personne pour l\'instant : les alertes portent sur les 3 premiers.'} Touche une voiture puis « Suivre ».</p>
+    <p>${names.length ? names.join(', ') + '.' : 'Personne pour l\'instant : les alertes portent sur les 3 premiers.'} Ouvre la fiche d'une voiture, puis touche «\u00a0Suivre\u00a0».</p>
     <h2>Pendant la course</h2>
     <label class="switch"><input type="checkbox" id="alerts" ${mine.alerts ? 'checked' : ''}><span>Alertes à l'écran<small>Arrêts, abandons, safety car, drapeau rouge</small></span></label>
     <label class="switch"><input type="checkbox" id="awake" ${mine.awake ? 'checked' : ''}><span>Garder l'écran allumé<small>${navigator.wakeLock ? 'Pose le téléphone à côté de la télé' : 'Ce navigateur ne le permet pas'}</small></span></label>
     ${FILE ? '' : how()}${FILE || player || race.finished ? '' : '<button type="button" id="leave">Accueil et rediffusions</button>'}`);
 }
 const how = () => ALONE ? '' : `<h2>Comme une app</h2>${install ? '<button type="button" id="install">Installer sur ce téléphone</button>'
-  : APPLE ? '<p>Dans Safari : touche Partager, puis « Sur l\'écran d\'accueil ».</p>' : '<p>Dans le menu du navigateur : « Ajouter à l\'écran d\'accueil ».</p>'}`;
+  : APPLE ? '<p>Dans Safari : touche Partager, puis «\u00a0Sur l\'écran d\'accueil\u00a0».</p>' : '<p>Dans le menu du navigateur : «\u00a0Ajouter à l\'écran d\'accueil\u00a0».</p>'}`;
 
 function drawSheet() {
   const c = cars[opened];
@@ -142,7 +161,7 @@ function drawSheet() {
 function open(num) { opened = +num; drawSheet(); if (!$('sheet').open) { $('sheet').showModal(); layer('sheet'); } }
 
 function go(name) {
-  tab = name;
+  tab = document.body.dataset.tab = name;
   for (const [id] of TABS) { $('v-' + id).hidden = id !== tab; $('t-' + id).setAttribute('aria-current', id === tab ? 'page' : 'false'); }
   scrollTo(0, 0); draw();
 }
@@ -198,8 +217,9 @@ function live() {
   let first = true;
   const got = e => {
     if (me !== source) return;
-    if (e.type === 'picture') clear();
-    take(JSON.parse(e.data)); heard = Date.now(); linked = true; soon = 0;
+    const next = JSON.parse(e.data), { key } = race || {};
+    if (e.type === 'picture') { clear(); if (key !== next.key || field.whole) field.reset(); }
+    take(next); field.rate = 1; field.sync(second()); heard = Date.now(); linked = true; soon = 0;
     compare(e.type === 'picture');
     if (first) { first = false; back(); }
     if (mode === 'home') {
@@ -246,7 +266,7 @@ function back() {
   $('away').innerHTML = `<h2>Pendant ton absence, tours ${was.lap} à ${race.lap}</h2><ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul><button type="button">C'est vu</button>`;
   go('course');
 }
-$('away').onclick = e => { if (e.target.closest('button')) $('away').hidden = true; };
+$('away').onclick = e => { if (e.target.closest('button')) { $('away').hidden = true; draw(); } };
 
 let lock = null;
 async function wake() {
@@ -263,19 +283,25 @@ async function replay(file) {
   const r = await fetch(file);
   if (!r.ok) throw new Error(r.status);
   const frames = await r.json(), speeds = [1, 5, 20, 60], start = frames[0][0], end = frames.at(-1)[0];
+  field.load(frames);
+  // Frames are dated to the second. Their median difference with the clock of the race is exact enough for the map.
+  const gone = {}, shifts = [];
+  for (const [t, f] of frames) { Object.assign(gone, f); if (gone.start) shifts.push(second(gone) - t); }
+  const shift = shifts.sort((a, b) => a - b)[shifts.length >> 1] || 0;
   let at = -1, clock = start, speed = 20, playing = false, last = 0;
   const goTo = (t, jump) => {
     clock = Math.max(start, Math.min(t, end));
     if (at >= 0 && frames[at][0] > clock) at = -1;
-    if (at < 0) clear();
+    if (at < 0) { clear(); field.laps = {}; }
     while (at + 1 < frames.length && frames[at + 1][0] <= clock) { if (frames[at + 1][1].full) clear(); take(frames[++at][1]); if (!jump) compare(); }
     if (jump) compare(true);
+    field.t = clock + shift;
     $('seek').value = clock; $('seek').setAttribute('aria-valuetext', `Tour ${race.lap}`); draw();
   };
-  const play = on => { playing = on; last = performance.now(); $('play').textContent = on ? '❚❚' : '▶'; $('play').setAttribute('aria-label', on ? 'Pause' : 'Lancer'); };
+  const play = on => { playing = on; last = performance.now(); field.rate = on ? speed : 0; $('play').textContent = on ? '❚❚' : '▶'; $('play').setAttribute('aria-label', on ? 'Pause' : 'Lancer'); };
   $('seek').min = start; $('seek').max = end; $('speed').textContent = '×' + speed;
   $('play').onclick = () => { if (at === frames.length - 1) goTo(start, true); play(!playing); };
-  $('speed').onclick = () => { speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length]; $('speed').textContent = '×' + speed; };
+  $('speed').onclick = () => { speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length]; $('speed').textContent = '×' + speed; field.rate = playing ? speed : 0; };
   $('seek').oninput = e => goTo(+e.target.value, true);
   player = setInterval(() => { const now = performance.now(); if (playing) { goTo(clock + (now - last) / 1000 * speed); if (at === frames.length - 1) play(false); } last = now; }, 250);
   $('player').hidden = false; $('away').hidden = true; document.body.classList.add('playing');
@@ -287,10 +313,15 @@ async function replay(file) {
 
 $('tabs').innerHTML = TABS.map(([id, name, d]) => `<button type="button" id="t-${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${name}</button>`).join('');
 $('tabs').onclick = e => { const id = e.target.closest('button')?.id; if (id) go(id.slice(2)); };
-for (const h of [3, 8]) $('h' + h).onclick = () => { mine.horizon = h; keep(); draw(); };
 $('f0').onclick = () => { mine.all = false; keep(); draw(); };
 $('f1').onclick = () => { mine.all = true; keep(); draw(); };
-for (const id of ['cars', 'map', 'feed']) $(id).onclick = e => { const n = e.target.closest('[data-car]')?.dataset.car; if (n) open(n); };
+$('v-course').onclick = e => {
+  const b = e.target.closest('[data-car],#detail');
+  if (b?.id === 'detail') open(chosen());
+  else if (b) pick(b.dataset.car);
+  else if (e.target === $('map')) { const n = track.at(e.offsetX, e.offsetY); if (n) pick(n); }
+};
+for (const id of ['stops', 'feed']) $(id).onclick = e => { const n = e.target.closest('[data-car]')?.dataset.car; if (n) open(n); };
 $('state').onclick = () => go('reglages');
 $('back').onclick = () => player ? history.back() : home();
 $('sheet').onclick = e => {

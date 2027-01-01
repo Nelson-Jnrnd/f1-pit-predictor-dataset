@@ -1,6 +1,6 @@
 # Live timing
 
-Our own small version of OpenF1: it reads the official F1 feed during a race, records it, and serves a phone app with tyres, gaps and stop chances.
+Our own small version of OpenF1: it reads the official F1 feed during a race, records it, and serves a phone app with the timing tower, a track map, tyres, gaps and stop chances.
 It also replays past races through a stand-in for the F1 server, so everything can be tested and used outside race weekends.
 
 This folder is separate from the rest of the repository. Only `forecast.py` reaches outside: it uses the inputs and models of `research/beat-baseline/`. Without models, the live timing still works and shows no chances. `render.yaml`, at the top of the repository, is the one other file: the host looks for it there.
@@ -35,6 +35,8 @@ The trained models are in `model/`, made by `python -m livetiming.prepare` after
 
 ## The phone app
 
+The race screen looks like the TV: the whole timing tower on the left, the track map and one driver on the right. A touch on a car, in the tower or on the map, chooses it. Its card shows the gaps around it, its chances of stopping, and the place where it would come out if it stopped now (the pink ring on the map). Three more tabs: the stops lap by lap, the story of the race, the settings.
+
 | Moment | What the app does |
 | --- | --- |
 | Between races | Shows the next race in the phone's time, and past races to replay from the start |
@@ -60,15 +62,28 @@ simulator ──┘                 └─► forecast.py ─┘
 | --- | --- |
 | `feed.py` | Connects to the feed, reconnects after a cut |
 | `race.py` | Turns messages into laps, stops, tyres and track status |
+| `passes.py` | Where the cars are: the timing points they pass, and where these points are in the lap |
+| `tracks.py`, `web/circuits/` | The outline of each circuit, and what a stop costs there |
 | `forecast.py` | Computes the stop chances after each lap end |
 | `server.py`, `view.py` | The pictures sent to the phone, the replays and the tables |
 | `door.py`, `calendar.py` | The password, the next races |
-| `web/` | The app: `app.js` (sources, sleep, settings), `draw.js` (what is shown), `alerts.js` (what is worth telling) |
+| `web/` | The app: `app.js` (sources, sleep, settings), `tele.js` (tower, map and card), `field.js` (positions, gaps, cost of a stop), `draw.js` (the other views), `alerts.js` (what is worth telling) |
 | `simulator.py`, `sources.py` | Send a past race with the protocol of the F1 server |
 | `measure.py`, `results.json` | Compares live chances with after-race chances |
 | `prepare.py`, `export.py` | Make the model folder, and the replay page that needs no server |
 
 `/v1/laps`, `stints`, `pit`, `position`, `intervals`, `race_control`, `weather`, `drivers` and `sessions` use OpenF1's names and filters, for example `/v1/laps?driver_number=4&lap_number>=10`. So the paid OpenF1 access can replace our reader with little work, if the official feed closes.
+
+## The track map has no GPS
+
+GPS needs a paid F1 account. The free feed says when each car passes each of the 20 to 30 timing points of a lap. Between two points, the app moves the car at the pace of its last lap.
+
+- The place of the points in the lap is learned from the race itself, from lap 3 or 4. Until then they are spread evenly in each sector.
+- The outlines come from the GPS of past races, published by OpenF1. To draw a circuit: `python -m livetiming.tracks SESSION_KEY` (needs numpy).
+- **Portimão and Istanbul have no outline**, since OpenF1 starts in 2023. The app shows a plain ring there. Run the command with the first practice session to get the real shape.
+- Checked against real GPS on Spain 2024, pits excluded, from lap 4: half of the cars within 10 m and 90% within 30 m, with an outline of the same year. With the 2026 outline, drawn by cars that gain and lose their time in other places, 25 m and 60 m. The order of the cars comes from the tower, never from the map.
+- Not measured under a safety car, nor in the pits. In races rebuilt from OpenF1, cars pass the points evenly between real sector times.
+- The place after a stop uses the median cost of a stop in earlier races on the circuit. It is hidden while the race is neutral. On 64 stops under green in two races of 2024, 54 were right or one place off.
 
 ## What the simulator can and cannot show
 
@@ -121,5 +136,5 @@ Details by race are in `results.json`.
 ## Tests
 
 - `python -m unittest livetiming.tests.test_livetiming` needs only `aiohttp`. It replays the two official recordings, through a real connection, with cuts and a restart, and checks the password, the TV delay and the replays.
-- `node --test livetiming/tests/alerts.test.mjs` checks the alerts.
+- `node --test livetiming/tests/alerts.test.mjs` checks the alerts, and `field.test.mjs` the positions and the cost of a stop.
 - The workflow also builds the image and starts it in 512 MB of memory.
