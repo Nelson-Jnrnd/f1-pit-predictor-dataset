@@ -1,8 +1,11 @@
 """Run with: python -m unittest livetiming.tests.test_livetiming (needs only aiohttp)."""
-import asyncio, contextlib, json, tempfile, unittest
+import asyncio, contextlib, json, tempfile, time, unittest
+from datetime import datetime
 from pathlib import Path
 from aiohttp import web
-from livetiming import feed, sources, view
+from aiohttp.test_utils import TestClient, TestServer
+from livetiming import feed, sources, tracks, view
+from livetiming.calendar import Calendar
 from livetiming.export import pictures
 from livetiming.race import Race, gap_value, merge, seconds, when
 from livetiming.server import Live, select
@@ -107,6 +110,14 @@ class RealRaces(unittest.TestCase):
         off = [abs(late.cars[n].laps[k]["t1"] - x["t1"]) for n, c in full.cars.items() for k, x in c.laps.items()]
         self.assertLess(sorted(off)[len(off) // 2], 8.)
 
+    def test_qualifying_goes_on_after_its_first_part(self):
+        for name, after_q1 in (("Qualifying", False), ("Race", True)):
+            race = Race()
+            race.apply("SessionInfo", dict(Name=name), 0)
+            for t, (status, over) in enumerate((("Started", False), ("Finished", after_q1), ("Started", False), ("Finalised", True))):
+                race.apply("SessionStatus", dict(Status=status), t)
+                self.assertEqual(race.finished, over, (name, status))
+
     def test_nothing_changes_the_past(self):
         """A picture depends only on messages already received: the same messages give the same picture."""
         t = lap_starts(AUSTRIA)[30]
@@ -142,6 +153,33 @@ class RealRaces(unittest.TestCase):
             self.assertEqual({c["num"]: c for c in new["cars"]}, cars)
             old, n = new, n + 1
         self.assertGreater(n, 100)
+
+
+class Places(unittest.TestCase):
+    def test_timing_points_are_learned_from_the_race(self):
+        race = play(SPAIN, lap_starts(SPAIN)[12])
+        picture = view.build(race, {})
+        # Measured against the real lap times of OpenF1, for the sectors of that race.
+        self.assertEqual(21, len(picture["points"]))
+        self.assertAlmostEqual(.291, picture["points"][6], delta=.01)
+        self.assertAlmostEqual(.694, picture["points"][14], delta=.01)
+        self.assertEqual("catalunya", picture["circuit"])
+        moving = [c for c in picture["cars"] if not c["out"]]
+        self.assertTrue(all(0 <= race.now - race.started - c["at"][0] < 30 for c in moving))
+
+    def test_another_colour_for_an_earlier_point_does_not_move_the_car(self):
+        race = play(SPAIN, lap_starts(SPAIN)[12])
+        num, (t, i, j) = next((n, x) for n, x in race.passes.last.items() if x[1] == 1 and x[2] > 1)
+        race.apply("TimingData", dict(Lines={str(num): dict(Sectors={"1": dict(Segments={str(j - 1): dict(Status=2051)})})}), t + 1)
+        self.assertEqual((t, i, j), race.passes.last[num])
+
+    def test_every_race_of_the_calendar_has_its_track_or_says_so(self):
+        names = {x["name"] for x in json.loads((Path(tracks.__file__).parent / "calendar.json").read_text())}
+        missing = {n for n in names if not tracks.track(tracks.circuit(dict(Meeting=dict(Name=n, Circuit=dict(Key=153 if n == "Spanish Grand Prix" else None)))))}
+        self.assertEqual({"Portuguese Grand Prix", "Turkish Grand Prix"}, missing)  # no GPS before 2027
+        for path in tracks.FOLDER.glob("*.json"):
+            x = tracks.track(path.stem)
+            self.assertTrue(len(x["line"]) == tracks.POINTS and 3000 < x["length"] < 7200 and 0 < x["sectors"][0] < x["sectors"][1] < 1, path.stem)
 
 
 class Chain(unittest.IsolatedAsyncioTestCase):
@@ -206,6 +244,140 @@ class Tables(unittest.TestCase):
         self.assertEqual(len(select(rows, "driver_number=4&lap_number%3E64", None)), 2)
         self.assertEqual(len(view.pit(race)), 42)
         self.assertEqual(select(view.stints(race), "driver_number=1&stint_number=3", None)[0]["compound"], "SOFT")
+
+
+class Phone(unittest.IsolatedAsyncioTestCase):
+    """What the phone page asks the server."""
+
+    async def client(self, live):
+        client = TestClient(TestServer(live.app()))
+        await client.start_server()
+        self.addAsyncCleanup(client.close)
+        return client
+
+    async def test_password(self):
+        client = await self.client(Live("http://127.0.0.1:9", password="monza"))
+        for path in ("/home", "/live", "/sync", "/replays/x", "/v1/laps"):
+            self.assertEqual((await client.get(path)).status, 401, path)
+        self.assertEqual((await client.get("/")).status, 200)  # the page asks for the password itself
+        self.assertEqual((await client.post("/login", json=dict(password="spa"))).status, 401)
+        self.assertEqual((await client.get("/home")).status, 401)
+        self.assertEqual((await client.post("/login", json=dict(password="monza"))).status, 200)
+        self.assertEqual((await client.get("/home")).status, 200)
+
+    async def picture(self, client, delay):
+        async with client.get("/live", params=dict(delay=delay)) as r:
+            event = (await r.content.readline()).decode().split()[1]
+            return event, json.loads((await r.content.readline())[6:])
+
+    async def test_a_late_tv_is_never_spoiled(self):
+        live = Live("")
+        client = await self.client(live)
+        now = time.monotonic()
+        live.pictures.clear()
+        live.pictures.extend((now - ago, dict(lap=lap, silence=0, cars=[])) for ago, lap in ((90, 10), (50, 11), (5, 12)))
+        self.assertEqual([(await self.picture(client, d))[1]["lap"] for d in (0, 30, 60)], [12, 11, 10])
+        event, left = await self.picture(client, 120)  # nothing is that old yet
+        self.assertEqual(event, "soon")
+        self.assertAlmostEqual(left, 30, delta=2)
+        self.assertEqual((await client.get("/live?delay=x")).status, 400)
+
+    async def test_measure_the_delay_of_the_tv(self):
+        """Also right after a late connection, when no line crossing was seen."""
+        start = lap_starts(SPAIN)[40]
+        live = Live("")
+        client = await self.client(live)
+        self.assertIsNone((await (await client.get("/sync")).json())["ago"])
+        snap = snapshot_at(SPAIN, start + 25)
+        for topic in feed.TOPICS:
+            if topic in snap:
+                live.emit(topic, snap[topic], start + 25, True)
+        self.assertAlmostEqual((await (await client.get("/sync")).json())["ago"], 25, delta=1.5)
+
+    async def test_a_tv_that_is_not_late(self):
+        """The crossing is seen on TV just before its message arrives: this is no delay of a whole lap."""
+        start = lap_starts(SPAIN)
+        live = Live("")
+        client = await self.client(live)
+        live.race, live.received = play(SPAIN, start[41] - 2), time.monotonic()
+        self.assertEqual((await (await client.get("/sync")).json())["ago"], 0)
+
+    async def test_the_reader_survives_any_answer(self):
+        calls = []
+
+        async def odd(request):
+            calls.append(1)
+            return web.json_response(dict(error="try later"))
+        app = web.Application()
+        app.add_routes([web.post("/negotiate", odd)])
+        server = TestServer(app)
+        await server.start_server()
+        self.addAsyncCleanup(server.close)
+        live = Live(str(server.make_url("")).rstrip("/"))
+        client = await self.client(live)
+        await asyncio.sleep(2.5)
+        self.assertGreaterEqual(len(calls), 2)
+        self.assertEqual((await client.get("/health")).status, 200)
+        live.tasks[0].cancel()
+        await asyncio.sleep(.1)
+        self.assertEqual((await client.get("/health")).status, 500)
+
+    async def test_another_session_starts_from_nothing(self):
+        live = Live("")
+        client = await self.client(live)
+        live.pictures.clear()
+        put = lambda key, *cars: live.pictures.append((time.monotonic(), dict(key=key, silence=0, cars=[dict(num=n) for n in cars])))
+        put(1, 4, 81)
+        async with client.get("/live") as r:
+            events = []
+            for key, cars in ((2, [4]), (None, [])):
+                event = (await r.content.readline()).decode().split()[1]
+                events.append((event, sorted(json.loads((await r.content.readline())[6:])["cars"])))
+                await r.content.readline()
+                if key:
+                    put(key, *cars)
+        self.assertEqual(events, [("picture", ["4", "81"]), ("picture", ["4"])])
+
+    async def test_a_race_can_be_replayed_afterwards(self):
+        with tempfile.TemporaryDirectory() as folder:
+            live = Live("", folder)
+            live.race, live.key = Race(), 11
+            last = None
+            for t, topic, d in AUSTRIA:
+                live.race.apply(topic, d, t)
+                if last is None or t - last > 30:
+                    last = t
+                    live.save(json.loads(json.dumps(live.view())))
+            client = await self.client(live)
+            home = await (await client.get("/home")).json()
+            mine = next(r for r in home["replays"] if r["id"] == "11")
+            self.assertEqual(mine["date"], "2024-06-30")
+            shown = {}
+            for _, change in await (await client.get("/replays/11")).json():
+                cars = shown.get("cars", {})
+                for k, v in change.pop("cars", {}).items():
+                    cars[k] = cars.get(k, {}) | v
+                shown |= change | dict(cars=cars)
+            self.assertTrue(shown["finished"])
+            # The order of the whole field, not the one when the winner crossed the line.
+            final = {str(c["num"]): (c["pos"], c["lap"]) for c in live.view()["cars"]}
+            self.assertEqual({n: (c["pos"], c["lap"]) for n, c in shown["cars"].items()}, final)
+            self.assertEqual(shown["cars"]["63"]["pos"], 1)
+            self.assertEqual([s[:2] for s in shown["cars"]["63"]["sets"]], [["MEDIUM", 1], ["MEDIUM", 23], ["HARD", 47]])
+            for other in home["replays"]:
+                self.assertEqual((await client.get("/replays/" + other["id"])).status, 200)
+
+    def test_next_race(self):
+        at = lambda s: Calendar().next(datetime.fromisoformat(s))[0]["place"]
+        self.assertEqual(at("2027-01-01T00:00:00+00:00"), "Bahrain")
+        self.assertEqual(at("2027-03-14T16:00:00+00:00"), "Bahrain")  # still running
+        self.assertEqual(at("2027-03-15T00:00:00+00:00"), "Jeddah")
+
+    def test_neutral_periods(self):
+        race = play(AUSTRIA)
+        kinds = view.neutral(race)
+        self.assertTrue(all(a <= (b or a) and s <= (e or s) for _, a, b, s, e in kinds))
+        self.assertEqual(sum(k == "vsc" for k, *_ in kinds), len(race.periods()["vsc"]))
 
 
 if __name__ == "__main__":

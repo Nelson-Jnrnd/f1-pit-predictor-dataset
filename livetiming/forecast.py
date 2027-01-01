@@ -3,10 +3,11 @@
 This is the only file that reaches outside `livetiming/`: it uses the inputs and models of
 `research/beat-baseline`. Without a model folder the live timing works, and shows no chances.
 """
-import json, sys
+import sys
 from pathlib import Path
 import numpy as np, pandas as pd
 from .race import OPEN
+from .tracks import circuit
 
 RESEARCH = Path(__file__).resolve().parents[1] / "research" / "beat-baseline"
 sys.path.insert(0, str(RESEARCH))
@@ -15,7 +16,6 @@ import features as F, models as M  # noqa: E402
 BLEND = ("H1", "logit", "forest", "boost", "boost_xt", "net")
 STATUS = ("sc", "vsc", "red", "yellow")
 FAR = 1e12  # an instant after the end of any race
-CIRCUITS = json.loads((Path(__file__).parent / "circuits.json").read_text())
 
 
 class PlainNet(M.Net):
@@ -36,12 +36,6 @@ class PlainNet(M.Net):
                     z = z / (1 + np.exp(-z))
             out.append(1 / (1 + np.exp(-z[:, 0])))
         return np.mean(out, 0).astype(float)
-
-
-def circuit(info):
-    meeting = info.get("Meeting") or {}
-    key = str((meeting.get("Circuit") or {}).get("Key"))
-    return CIRCUITS["keys"].get(key) or CIRCUITS["names"].get(meeting.get("Name"), "unknown")
 
 
 def lap_table(race):

@@ -1,10 +1,49 @@
 """What leaves the server: the picture for the phone, and tables with OpenF1's names."""
-from .race import iso, number
+from . import tracks
+from .race import OPEN, iso, number, seconds
 
 
-def build(race, chances, forecast=True):
+def remember(past, chances):
+    """Keep the 8-lap chance (in %) each car had after each lap, for the race map."""
+    for num, p in chances.items():
+        row = past.setdefault(num, [])
+        row.extend([None] * (p["lap"] - len(row)))
+        row[p["lap"] - 1] = round(p["p8"] * 100)
+
+
+def leader_lap(race, t):
+    """The lap the leader was running at that time."""
+    lap = 1 + max((sum(x["t1"] <= t for x in c.laps.values()) for c in race.cars.values()), default=0)
+    return min(lap, race.total_laps or lap)
+
+
+def tyre_set(race, c, v):
+    """[compound, first lap, lap of the leader at the stop, second of race]. A stop we did not see has its own lap, and no time."""
+    lap = v["lap"] + 1
+    return [race.tyres(c, lap)[0], lap] + ([leader_lap(race, v["t_in"]), round(v["t_in"] - race.started)] if v["t_in"] else [v["lap"], None])
+
+
+def neutral(race):
+    """Safety cars, virtual ones and red flags: [kind, first lap, last lap or None, start, end or None], start and end in seconds of race."""
+    p = race.periods()
+    return sorted(([k, leader_lap(race, a), None if b == OPEN else leader_lap(race, b), round(a - race.started), None if b == OPEN else round(b - race.started)]
+                   for k in ("sc", "vsc", "red") for a, b in p[k] if race.started and b > race.started), key=lambda x: x[3])
+
+
+def place(race):
+    """What the phone needs to put the cars on the circuit."""
+    name, passes = tracks.circuit(race.info), race.passes
+    size = passes.size
+    if not race.started or not all(size):  # the whole lap may not have been seen yet
+        size = [max(a, b) for a, b in zip(size, (tracks.track(name) or {}).get("counts") or size)]
+    points = (passes.learned or tracks.points(name, size)) if all(size) else []
+    return dict(circuit=name if tracks.track(name) else None, points=points, loss=tracks.loss(name), start=iso(race.started)), size
+
+
+def build(race, chances, forecast=True, past=None):
     """Everything the phone shows, in one object."""
     drivers, cars = race.raw.get("DriverList") or {}, []
+    where, size = place(race)
     for num in {int(k) for k in drivers if k.isdigit()} | set(race.cars):
         d, c, line = drivers.get(str(num)) or {}, race.car(num), race.line(num)
         out = bool(line.get("Retired")) or bool(line.get("KnockedOut"))
@@ -14,7 +53,18 @@ def build(race, chances, forecast=True):
                    pos=number(line.get("Position")), gap=line.get("GapToLeader") or "",
                    ahead=(line.get("IntervalToPositionAhead") or {}).get("Value") or "", lap=c.done,
                    tyre=compound, age=max(age - 1, 0) if age else None, stops=len(race.stops(c)), pit=c.in_pit, out=out,
-                   sets=[(race.tyres(c, 1)[0], 1)] + [(race.tyres(c, v["lap"] + 1)[0], v["lap"] + 1) for v in race.stops(c)])
+                   sets=[[race.tyres(c, 1)[0], 1]] + [tyre_set(race, c, v) for v in race.stops(c)])
+        if past and num in past:
+            car["past"] = past[num][:c.done]
+        # The latest timing point passed: [second of race, place in `points`]. And the last lap, which gives the pace.
+        at, last = race.passes.last.get(num), c.laps[c.done]["lap_time"] if c.laps else None
+        if at and race.started and where["points"]:
+            car["at"] = [round(at[0] - race.started, 1), race.passes.index(*at[1:], size)]
+        if last:
+            car["last"] = round(last, 3)
+        best = seconds((line.get("BestLapTime") or {}).get("Value")) if race.info.get("Name") not in ("Race", "Sprint") else None
+        if best:
+            car["best"] = best
         p = chances.get(num)
         if p and not out and not race.finished and c.done - p["lap"] <= 1:
             car |= dict(p3=p["p3"], p8=p["p8"], none=p["none"])
@@ -23,10 +73,10 @@ def build(race, chances, forecast=True):
     w = race.weather[-1] if race.weather else None
     # Blue flags and deleted lap times would push out the messages that matter.
     rc = [m for _, m in sorted(race.rc.items()) if m.get("Flag") != "BLUE" and " DELETED - " not in str(m.get("Message"))][-8:]
-    return dict(name=(race.info.get("Meeting") or {}).get("Name"), session=race.info.get("Name"), date=(race.info.get("StartDate") or "")[:10],
-                lap=race.lap, laps=race.total_laps, started=race.started is not None, finished=race.finished, track=race.track(), time=iso(race.now),
+    return dict(key=race.info.get("Key"), name=(race.info.get("Meeting") or {}).get("Name"), session=race.info.get("Name"), date=(race.info.get("StartDate") or "")[:10],
+                lap=race.lap, laps=race.total_laps, started=race.started is not None, finished=race.finished, track=race.track(), neutral=neutral(race), time=iso(race.now),
                 forecast=forecast and race.info.get("Name") == "Race",
-                rain=bool(w[1]) if w else None, track_temp=w[2] if w else None, cars=cars,
+                rain=bool(w[1]) if w else None, track_temp=w[2] if w else None, cars=cars, **where,
                 messages=[dict(t=iso(m["t"]), text=m.get("Message"), flag=m.get("Flag"), lap=m.get("Lap")) for m in reversed(rc)])
 
 

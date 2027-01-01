@@ -8,6 +8,7 @@ Three sources, from most to least faithful:
 import gzip, json, math, statistics, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+from . import tracks
 from .race import when
 
 API = "https://api.openf1.org/v1/"
@@ -114,6 +115,17 @@ def download(key, cache):
     return json.loads(gzip.decompress(path.read_bytes()))
 
 
+def passes(lap, t0, t1, circuit):
+    """(time, sector, place, colour) for each timing point of a lap. Without sector times, the usual shares of the lap are used."""
+    colours = [lap.get(f"segments_sector_{i}") or [] for i in (1, 2, 3)]
+    times, edges = [lap.get(f"duration_sector_{i}") for i in (1, 2, 3)], [0., *(tracks.track(circuit) or tracks.NEUTRAL)["sectors"], 1.]
+    marks = [t0 + e * (t1 - t0) for e in edges]
+    if times[2] and t1 - times[2] > t0:
+        marks[2] = t1 - times[2]
+        marks[1] = marks[2] - times[1] if times[1] and marks[2] - times[1] > t0 else t0 + (marks[2] - t0) * edges[1] / edges[2]
+    return [(a + (b - a) * (j + 1) / len(c), i, j, s) for i, (a, b, c) in enumerate(zip(marks, marks[1:], colours)) for j, s in enumerate(c) if s]
+
+
 def clock(x):
     return f"{int(x // 60)}:{x % 60:06.3f}"
 
@@ -124,6 +136,7 @@ def openf1(key, cache):
     What is real: the time each lap ended, gaps, positions, race control, weather, pit exits.
     What is assumed: new tyres are announced 3.3 s after the pit exit, the usual delay in the
     official recordings. Tyre changes that OpenF1 dates one or two laps off are moved to the pit visit.
+    Cars pass the timing points at their real sector times, and evenly in between.
     Not reproduced: missing or late messages, and mistakes the feed corrected before OpenF1 published.
     """
     d, ts = download(key, cache), lambda s: datetime.fromisoformat(s).timestamp()
@@ -149,6 +162,7 @@ def openf1(key, cache):
     add(begin, "LapCount", dict(CurrentLap=1, TotalLaps=total))
     add(start, "SessionStatus", dict(Status="Started"))
 
+    circuit = tracks.circuit(dict(Meeting=dict(Name=meet.get("meeting_name"), Circuit=dict(Key=ses["circuit_key"]))))
     ends, leader = {}, {}
     for car, v in laps.items():
         t = start
@@ -163,6 +177,8 @@ def openf1(key, cache):
             ends[car, n] = t = t1
             line(t1, car, dict(NumberOfLaps=n) | (dict(LastLapTime=dict(Value=clock(x["lap_duration"]))) if x["lap_duration"] and n > 1 else {}))
             leader[n] = min(leader.get(n, math.inf), t1)
+            for at, i, j, colour in passes(x, t0, t1, circuit):
+                line(at, car, dict(Sectors={str(i): dict(Segments={str(j): dict(Status=colour)})}))
     for n, t in leader.items():
         if n < total:
             add(t, "LapCount", dict(CurrentLap=n + 1))

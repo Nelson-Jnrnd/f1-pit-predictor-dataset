@@ -1,0 +1,5 @@
+*
+!livetiming
+!research/beat-baseline/*.py
+**/__pycache__
+livetiming/tests

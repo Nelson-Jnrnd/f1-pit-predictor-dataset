@@ -1,26 +1,48 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Live timing F1</title>
-<meta name="claude:search" content="Live timing F1 pour téléphone. Une ligne par voiture : position, pneu et son âge, écart, et chance de s'arrêter dans les 3 ou 8 prochains tours. On touche une voiture pour voir ses pneus depuis le départ. Rejoue une vraie course ou suit le direct.">
-<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Live timing F1 pour téléphone. Classement complet avec pneus et écarts, carte du circuit avec les voitures, et pour chaque pilote sa place s'il s'arrêtait maintenant et ses chances d'arrêt. Fil des arrêts, pilotes suivis et alertes. Rejoue une vraie course ou suit le direct.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Live F1">
+<meta name="theme-color" content="#0b0c10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="app.css"></head>
 <body>
-<header>
-  <div class="top"><h1 id="name">Live timing</h1><b id="lap"></b></div>
-  <p id="state" role="status">Connexion…</p>
-  <p id="track" role="status" hidden></p>
-  <div class="heads"><span>Voiture</span><span>Pneu</span><span>Écart</span>
-    <div class="seg" role="group" aria-label="Chance d'arrêt dans les"><button id="h3" type="button">3 tours</button><button id="h8" type="button">8 tours</button></div></div>
-</header>
-<main>
-  <ol id="cars"></ol>
-  <p id="about" class="soft"></p>
-  <section id="control" hidden><h2>Direction de course</h2><ul id="messages"></ul></section>
-</main>
-<div id="player" hidden>
-  <button id="play" type="button" aria-label="Lancer">▶</button>
-  <input id="seek" type="range" min="0" value="0" aria-label="Moment de la course">
-  <button id="speed" type="button" aria-label="Vitesse">×1</button>
+<section id="wait" class="page"><h1>Live F1</h1><p id="waiting" role="status">Connexion…</p></section>
+
+<section id="door" class="page" hidden><h1>Live F1</h1>
+  <form id="login"><label for="password">Mot de passe</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <p id="refused" role="alert"></p>
+    <button class="main">Entrer</button></form>
+  <p class="soft">Demandé une seule fois sur ce téléphone.</p></section>
+
+<section id="home" class="page" hidden></section>
+
+<div id="race" hidden>
+  <header>
+    <div class="top"><button id="back" type="button" aria-label="Accueil" hidden>‹</button>
+      <div class="title"><b id="lap"></b><span id="name"></span></div>
+      <button id="state" type="button"></button></div>
+  </header>
+  <main>
+    <section id="v-course">
+      <div id="left"><div id="tower" role="group" aria-label="Classement"></div></div>
+      <div id="right"><div id="mapbox"><canvas id="map" role="img" aria-label="Carte du circuit avec les voitures. Le classement dit la même chose en texte."></canvas><small id="ring" hidden>Tracé pas encore disponible : les voitures sont placées sur un cercle.</small></div>
+        <div id="card"></div></div>
+      <div id="tip" class="note" hidden><p>Touche une voiture, dans le classement ou sur la carte. Le <b class="hot">rond rose</b> montre où elle ressortirait si elle s'arrêtait maintenant. Un <b class="hot">trait rose</b> dans le classement : arrêt probable dans les 3 tours.</p><button type="button">Compris</button></div>
+      <div id="away" class="note" hidden></div></section>
+    <section id="v-arrets" hidden><div id="stops"></div></section>
+    <section id="v-fil" hidden><div class="seg" role="group" aria-label="Contenu du fil"><button id="f0" type="button">L'essentiel</button><button id="f1" type="button">Avec la direction de course</button></div><ul id="feed"></ul></section>
+    <section id="v-reglages" hidden></section>
+  </main>
+  <div id="player" hidden>
+    <button id="play" type="button" aria-label="Lancer">▶</button>
+    <input id="seek" type="range" min="0" value="0" aria-label="Moment de la course">
+    <button id="speed" type="button" aria-label="Vitesse">×1</button></div>
+  <nav id="tabs" aria-label="Vues"></nav>
 </div>
-<script src="app.js"></script>
+<dialog id="sheet"></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
 </body></html>

@@ -1,0 +1,17 @@
+# Hosting on render.com, for https://render.com/deploy?repo=https://github.com/Nelson-Jnrnd/f1-pit-predictor-dataset
+# See "Host it" in livetiming/README.md. Render asks for the password when it creates the service.
+services:
+  - type: web
+    name: live-f1
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./livetiming/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    # To keep the recorded races on a paid plan:
+    # disk: {name: data, mountPath: /data, sizeGB: 1}
+    envVars:
+      - key: LIVETIMING_PASSWORD
+        sync: false
